@@ -14,7 +14,7 @@ dialog{border:1px solid #3a3d44;border-radius:14px;background:#202226;color:inhe
 .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #3a3d44}.r b{flex:1 1 130px;overflow-wrap:anywhere}.r code{font:600 18px/1 Archivo,sans-serif;letter-spacing:.04em;user-select:all;padding:0 8px}.x{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 </style></head><body><form class="lock" id="lk"><h1>Schedule admin</h1><p>Enter the admin password to open the full tool.</p><input type="password" id="pw" aria-label="Admin password" autocomplete="current-password"><p class="er" id="er" role="alert"></p><button class="p">Unlock</button></form>
 <div id="bar"><span id="ms" role="status">Unlocked</span><button id="lb">Team app</button><button id="tb">GitHub key</button></div><iframe id="fr" title="Schedule tool"></iframe>
-<dialog id="ld"><h2>Team app</h2><p>Everyone uses the same link. Each RTA types their own code once and sees only their own schedule. A new code stops the old one.</p><div class="r"><b id="al"></b><button id="ac">Copy link</button></div><div id="ll"></div><div class="x"><button data-x>Close</button></div></dialog>
+<dialog id="ld"><h2>Team app</h2><p>One link and one password for the whole team. Everyone picks their name inside and can see the full schedule.</p><div class="r"><b id="al"></b><button id="ac">Copy link</button></div><div class="r"><b>Password</b><code id="tpw"></code><button id="np">New password</button></div><button class="p" id="cm">Copy message for the team</button><div class="x"><button data-x>Close</button></div></dialog>
 <dialog id="td"><form method="dialog" id="tf"><h2>GitHub key</h2><p>Saving needs a GitHub key with permission to write to this one repository. In GitHub open Settings, Developer settings, Fine-grained tokens, choose only the rta-schedule repository and set Contents to Read and write. The key stays on this device, locked with your admin password.</p><input type="password" id="tk" aria-label="GitHub key" autocomplete="off"><p class="er" id="te" role="alert"></p><div class="x"><button type="button" data-x>Cancel</button><button type="button" class="p" id="ts">Save key</button></div></form></dialog>
 <script>{
 const REPO='mahmoudzsc1-wq/rta-schedule';
@@ -23,22 +23,21 @@ const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(..
 const unb64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
 const ABC='abcdefghjkmnpqrstuvwxyz23456789';
 const newCode=n=>{let s='';while(s.length<n){for(const b of crypto.getRandomValues(new Uint8Array(n)))if(b<248&&s.length<n)s+=ABC[b%31]}return s};
-/* personal codes are short enough to type, so each guess is made slow (PBKDF2); the file name and key both come from the result */
+/* the team password is short enough to type, so each guess is made slow (PBKDF2) */
 const norm=c=>String(c).toLowerCase().replace(/[^a-z0-9]/g,'');
-const rtaCode=()=>{const c=newCode(8);return c.slice(0,4)+'-'+c.slice(4)};
+const teamPass=()=>{const c=newCode(10);return c.slice(0,5)+'-'+c.slice(5)};
 const DV={};
-const derive=c=>DV[norm(c)]??=(async()=>{const m=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('rta-schedule-rta-v2'),iterations:600000,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(norm(c)),'PBKDF2',false,['deriveBits']),256),
-  h=async t=>new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array([...enc.encode(t),...new Uint8Array(m)])));return{f:'s/'+[...(await h('file:')).slice(0,16)].map(b=>b.toString(16).padStart(2,'0')).join('')+'.txt',k:b64(await h('key:'))}})();
+const teamRaw=c=>DV[norm(c)]??=(async()=>b64(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('rta-schedule-team-v3'),iterations:600000,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(norm(c)),'PBKDF2',false,['deriveBits']),256))))();
 const rawKey=k=>crypto.subtle.importKey('raw',unb64(k),'AES-GCM',false,['encrypt','decrypt']);
-const codeKey=async c=>rawKey((await derive(c)).k);
-const fileOf=async c=>(await derive(c)).f;
+/* team.txt: when the password was set, then the locked schedule */
+const teamFile=async(S,pass,at)=>at+'|'+await seal(await rawKey(await teamRaw(pass)),teamView(S));
 const passKey=async p=>crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('rta-schedule-admin-v1'),iterations:600000,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 const seal=async(k,o)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),z=new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,z)),u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);return b64(u)};
 const open_=async(k,s)=>{const u=unb64(s),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},k,u.subarray(12));return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text())};
 const stateOf=html=>JSON.parse(html.match(/<script type="application\/json" id="state">([\s\S]*?)<\/script>/)[1]);
-/* what one RTA receives: their own cells and nothing about anyone else */
-function mine(S,pid){const p=S.team.find(x=>x.id===pid),weeks={};for(const w in S.weeks){const r=S.weeks[w][pid];if(r&&Object.keys(r).length){weeks[w]={me:{}};for(const d in r){const c=r[d],o={s:c.s};if(c.l)o.l=c.l;if(c.ot)o.ot=c.ot;if(c.od)o.od=true;weeks[w].me[d]=o}}}
-  return{savedAt:S.savedAt,team:[{id:'me',name:p.nick||p.name}],lobs:S.lobs.map(l=>({id:l.id,name:l.name,w:l.w,grp:l.grp,heavy:l.heavy})),weeks,stdH:S.stdH??9,nightFrom:S.nightFrom??22,nightTo:S.nightTo??8}}
+/* what the team app receives: names, shifts, LOBs, OT and leave. No preferences, requests, rules or history */
+function teamView(S){const on=S.team.filter(p=>p.on!==false),weeks={};for(const w in S.weeks){const W={};for(const p of on){const r=S.weeks[w][p.id];if(!r||!Object.keys(r).length)continue;const m=W[p.id]={};for(const d in r){const c=r[d],o={s:c.s};if(c.l)o.l=c.l;if(c.ot)o.ot=c.ot;if(c.od)o.od=true;m[d]=o}}if(Object.keys(W).length)weeks[w]=W}
+  return{savedAt:S.savedAt,team:on.map(p=>({id:p.id,name:(p.nick||p.name).trim()})),lobs:S.lobs.map(l=>({id:l.id,name:l.name,w:l.w,grp:l.grp,heavy:l.heavy})),weeks,stdH:S.stdH??9,nightFrom:S.nightFrom??22,nightTo:S.nightTo??8}}
 
 const $=s=>document.querySelector(s),API='https://api.github.com/repos/'+REPO,SHIM='<script id="host-shim">window.claude={use:n=>parent.hostUse(n)};window.RTA_LINK=id=>parent.rtaLink(id)<\/script>';
 let KEY=null,BOX=null,SHA='',TOK='',wantTok=null;
@@ -54,25 +53,22 @@ const APP=location.origin+location.pathname.replace(/[^/]*$/,'');window.rtaLink=
 const put=async(v,b)=>{const o=b.textContent;try{await navigator.clipboard.writeText(v);b.textContent='Copied';setTimeout(()=>b.textContent=o,2000)}catch(x){const i=document.createElement('input');i.value=v;b.replaceWith(i);i.select()}};
 const fail=(m)=>{say(m);const e=new Error(m);e.say=m;return e};
 let busy=false;
-/* one commit: the locked tool plus one locked file per RTA */
-async function commit(html,drop=[]){if(busy)throw fail('Still saving the last change. Try again in a moment');if(!TOK){$('#td').showModal();throw fail('Add your GitHub key first, then save again')}busy=true;say('Saving');
-  try{const S=stateOf(html),codes={...BOX.codes};S.team.forEach(p=>{if(!codes[p.id])codes[p.id]=rtaCode()});
-    const next={html,codes},files={'admin.txt':await seal(KEY,next)},on=S.team.filter(p=>p.on!==false),gone=[...drop];
-    for(const p of S.team){const f=await fileOf(codes[p.id]);if(on.includes(p))files[f]=await seal(await codeKey(codes[p.id]),mine(S,p.id));else gone.push(f)}
+/* one commit: the locked tool plus the locked team schedule */
+async function commit(html){if(busy)throw fail('Still saving the last change. Try again in a moment');if(!TOK){$('#td').showModal();throw fail('Add your GitHub key first, then save again')}busy=true;say('Saving');
+  try{const S=stateOf(html),next={html,team:BOX.team,teamAt:BOX.teamAt},files={'admin.txt':await seal(KEY,next),'team.txt':await teamFile(S,BOX.team,BOX.teamAt)};
     const ref=await gh('/git/ref/heads/main'),cm=await gh('/git/commits/'+ref.object.sha),tr=await gh('/git/trees/'+cm.tree.sha+'?recursive=1'),now=tr.tree.find(x=>x.path==='admin.txt')?.sha||'';
     if(SHA&&now!==SHA)throw fail('Someone saved after you opened this. Copy a backup in Settings, then reload the page');
-    const tree=Object.entries(files).map(([path,content])=>({path,mode:'100644',type:'blob',content}));gone.filter(f=>tr.tree.some(x=>x.path===f)).forEach(path=>tree.push({path,mode:'100644',type:'blob',sha:null}));
+    const tree=Object.entries(files).map(([path,content])=>({path,mode:'100644',type:'blob',content}));
     const nt=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:cm.tree.sha,tree})}),nc=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:'Update schedule',tree:nt.sha,parents:[ref.object.sha]})});
     await gh('/git/refs/heads/main',{method:'PATCH',body:JSON.stringify({sha:nc.sha})});
     const full=await gh('/git/trees/'+nt.sha);SHA=full.tree.find(x=>x.path==='admin.txt').sha;BOX=next;say('Saved for the team at '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))}
   catch(e){if(e.say)throw e;if(e.status===401||e.status===403){$('#td').showModal();throw fail('GitHub refused the key. Add a new one')}if(e.status===404)throw fail('This key cannot write to the schedule. Check its permission');if(e.status===422||e.status===409)throw fail('Someone saved at the same moment. Reload and try again');throw fail('Not saved. Check the internet and try again')}
   finally{busy=false}}
 window.hostUse=async n=>n==='artifact'?{publish:h=>commit(h.replace(SHIM,'').replace(/<script id="host-shim">[\s\S]*?<\/script>/,''))}:n==='downloads'?{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}}:null;
-const links=()=>{const S=stateOf(BOX.html);$('#ll').innerHTML=S.team.filter(p=>p.on!==false).map(p=>`<div class="r"><b>${esc(p.nick||p.name)}</b>${BOX.codes[p.id]?`<code>${esc(BOX.codes[p.id])}</code><button data-c="${esc(p.id)}">Copy message</button><button data-n="${esc(p.id)}">New code</button>`:'<span>Save once to create the code</span>'}</div>`).join('')};
+const links=()=>{$('#tpw').textContent=BOX.team;$('#np').textContent='New password';$('#np').dataset.sure='';$('#np').disabled=false};
 $('#lb').onclick=()=>{links();$('#ld').showModal()};$('#tb').onclick=()=>$('#td').showModal();
-$('#ll').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c,n=b.dataset.n;
-  if(c)put(`Your schedule app: ${APP}\nYour personal code: ${BOX.codes[c]}\nOpen the link, add it to your home screen, then type the code once. Please keep the code to yourself.`,b);
-  if(n){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Old code stops. Press again';return}const old=BOX.codes[n],f=await fileOf(old);BOX.codes[n]=rtaCode();b.disabled=true;try{await commit(BOX.html,[f]);links()}catch(x){BOX.codes[n]=old;b.disabled=false;b.dataset.sure='';b.textContent=x.say||'Not changed. Try again'}}};
+$('#cm').onclick=e=>put(`Team schedule app: ${APP}\nPassword: ${BOX.team}\nOpen the link, add it to your home screen, type the password once and pick your name. Please keep the password inside the team.`,e.target);
+$('#np').onclick=async e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Everyone must sign in again. Press again';return}const o=[BOX.team,BOX.teamAt];BOX.team=teamPass();BOX.teamAt=Date.now();b.disabled=true;try{await commit(BOX.html);links()}catch(x){[BOX.team,BOX.teamAt]=o;links();b.textContent=x.say||'Not changed. Try again'}};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('#tf').onsubmit=e=>{e.preventDefault();$('#ts').click()};
 $('#ts').onclick=async()=>{const v=$('#tk').value.trim(),old=TOK;TOK=v;try{const r=await gh('');if(!r.permissions?.push)throw 0;localStorage.setItem('sched-admin-tok',await seal(KEY,{t:v}));$('#tk').value='';$('#te').textContent='';$('#td').close();say('GitHub key saved. You can save the schedule now')}catch(e){TOK=old;$('#te').textContent='This key cannot write to the schedule. Check the repository and the Contents permission.'}};

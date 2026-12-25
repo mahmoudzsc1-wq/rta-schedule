@@ -28,13 +28,24 @@ main{max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top))
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0;font-size:14px;color:var(--mut)}.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--c);vertical-align:-2px;margin-right:6px}
 .yr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.yr button{min-height:0;display:flex;flex-direction:column;justify-content:flex-start;background:var(--card);padding:10px;text-align:left}.yr span{width:100%;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:8px}.yr i{aspect-ratio:1;border-radius:2px;background:var(--c,var(--up))}.yr .z{background:none}.yr .pl{opacity:.5}
 .ft{margin-top:26px;color:var(--mut);font-size:15px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between}
-#tabs{position:fixed;inset:auto 0 0;background:#0f1012;border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));z-index:5}#tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#tabs button{background:none;color:var(--mut);padding:7px 0;min-height:52px;font-size:14px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:4px}#tabs [aria-current]{color:var(--k);background:var(--ink)}#tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs{position:fixed;inset:auto 0 0;background:#0f1012;border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));z-index:5}#tabs div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#tabs button{background:none;color:var(--mut);padding:7px 0;min-height:52px;font-size:14px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:4px}#tabs [aria-current]{color:var(--k);background:var(--ink)}#tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main.wide{max-width:1180px}
+.who{display:flex;gap:8px;align-items:center;margin-bottom:18px}.who label{position:relative;display:block;flex:1;min-width:0}.who select{appearance:none;-webkit-appearance:none;width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:800;padding:0 40px 0 14px}.who label:after{content:"";position:absolute;right:17px;top:19px;width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}.who button{min-height:50px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:22px}.pick button{min-height:60px;font-size:18px;overflow-wrap:anywhere}
+.tb{overflow-x:auto;margin:0 -10px;padding:3px 10px 6px}.tb table{border-collapse:separate;border-spacing:3px;width:100%;min-width:350px;table-layout:fixed}.tb th,.tb td{padding:0}.tb col.nm{width:23%}
+.tb th{font-weight:700}.tb thead th button{width:100%;min-height:46px;padding:0;border-radius:8px;font-size:14px;line-height:1.2;background:var(--card);color:var(--mut)}.tb thead b{display:block;font-size:16px;color:var(--ink)}.tb thead [aria-pressed=true]{background:var(--ink);color:var(--k)}.tb thead [aria-pressed=true] b{color:var(--k)}.tb thead .td{box-shadow:inset 0 0 0 2px #fff}
+.tb tbody th button{width:100%;min-height:44px;text-align:left;padding:0 2px;background:none;font-size:15px;line-height:1.15;overflow:hidden;text-overflow:ellipsis}.tb tr.me th button{background:var(--ink);color:var(--k);padding:0 6px;border-radius:8px}
+.tb td{height:44px;border-radius:8px;background:var(--c,transparent);color:var(--t,var(--k));text-align:center;font-size:13px;font-weight:800;line-height:1.2}.tb td.no{box-shadow:inset 0 0 0 1px var(--line)}.tb td small{display:none}.tb td .sh{font-stretch:75%;font-size:14px}
+.gr{margin-top:22px}.gr h2{margin:0 0 8px;display:flex;justify-content:space-between;gap:10px}.gr h2 span{color:var(--mut);font-weight:600;font-size:16px}.gr .day{grid-template-columns:96px minmax(0,1fr)}.gr .day .d{overflow-wrap:anywhere}.gr .day.me{outline:3px solid #fff;outline-offset:-3px}
+@media(min-width:900px){.tb col.nm{width:120px}.tb td{font-size:16px;padding:8px 6px;height:64px}.tb td small{display:block;font-size:13px;font-weight:600;margin-top:2px}.tb td .sh{display:none}.gs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
+@media(max-width:899px){.tb td .lg{display:none}}
 </style></head><body><main id="app" tabindex="-1"><h1>Opening your schedule</h1></main>
 <nav id="tabs" aria-label="Screens" hidden><div>
 <button data-t="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</button>
 <button data-t="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Week</button>
 <button data-t="month"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Month</button>
-<button data-t="year"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z"/></svg>Year</button></div></nav>
+<button data-t="year"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z"/></svg>Year</button>
+<button data-t="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2.200.8 3.500 2.900 3.500 5.600"/></svg>Team</button></div></nav>
 <script>{
 const REPO='mahmoudzsc1-wq/rta-schedule';
 const enc=new TextEncoder(),dec=new TextDecoder();
@@ -42,22 +53,21 @@ const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(..
 const unb64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
 const ABC='abcdefghjkmnpqrstuvwxyz23456789';
 const newCode=n=>{let s='';while(s.length<n){for(const b of crypto.getRandomValues(new Uint8Array(n)))if(b<248&&s.length<n)s+=ABC[b%31]}return s};
-/* personal codes are short enough to type, so each guess is made slow (PBKDF2); the file name and key both come from the result */
+/* the team password is short enough to type, so each guess is made slow (PBKDF2) */
 const norm=c=>String(c).toLowerCase().replace(/[^a-z0-9]/g,'');
-const rtaCode=()=>{const c=newCode(8);return c.slice(0,4)+'-'+c.slice(4)};
+const teamPass=()=>{const c=newCode(10);return c.slice(0,5)+'-'+c.slice(5)};
 const DV={};
-const derive=c=>DV[norm(c)]??=(async()=>{const m=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('rta-schedule-rta-v2'),iterations:600000,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(norm(c)),'PBKDF2',false,['deriveBits']),256),
-  h=async t=>new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array([...enc.encode(t),...new Uint8Array(m)])));return{f:'s/'+[...(await h('file:')).slice(0,16)].map(b=>b.toString(16).padStart(2,'0')).join('')+'.txt',k:b64(await h('key:'))}})();
+const teamRaw=c=>DV[norm(c)]??=(async()=>b64(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('rta-schedule-team-v3'),iterations:600000,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(norm(c)),'PBKDF2',false,['deriveBits']),256))))();
 const rawKey=k=>crypto.subtle.importKey('raw',unb64(k),'AES-GCM',false,['encrypt','decrypt']);
-const codeKey=async c=>rawKey((await derive(c)).k);
-const fileOf=async c=>(await derive(c)).f;
+/* team.txt: when the password was set, then the locked schedule */
+const teamFile=async(S,pass,at)=>at+'|'+await seal(await rawKey(await teamRaw(pass)),teamView(S));
 const passKey=async p=>crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('rta-schedule-admin-v1'),iterations:600000,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 const seal=async(k,o)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),z=new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,z)),u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);return b64(u)};
 const open_=async(k,s)=>{const u=unb64(s),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},k,u.subarray(12));return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text())};
 const stateOf=html=>JSON.parse(html.match(/<script type="application\/json" id="state">([\s\S]*?)<\/script>/)[1]);
-/* what one RTA receives: their own cells and nothing about anyone else */
-function mine(S,pid){const p=S.team.find(x=>x.id===pid),weeks={};for(const w in S.weeks){const r=S.weeks[w][pid];if(r&&Object.keys(r).length){weeks[w]={me:{}};for(const d in r){const c=r[d],o={s:c.s};if(c.l)o.l=c.l;if(c.ot)o.ot=c.ot;if(c.od)o.od=true;weeks[w].me[d]=o}}}
-  return{savedAt:S.savedAt,team:[{id:'me',name:p.nick||p.name}],lobs:S.lobs.map(l=>({id:l.id,name:l.name,w:l.w,grp:l.grp,heavy:l.heavy})),weeks,stdH:S.stdH??9,nightFrom:S.nightFrom??22,nightTo:S.nightTo??8}}
+/* what the team app receives: names, shifts, LOBs, OT and leave. No preferences, requests, rules or history */
+function teamView(S){const on=S.team.filter(p=>p.on!==false),weeks={};for(const w in S.weeks){const W={};for(const p of on){const r=S.weeks[w][p.id];if(!r||!Object.keys(r).length)continue;const m=W[p.id]={};for(const d in r){const c=r[d],o={s:c.s};if(c.l)o.l=c.l;if(c.ot)o.ot=c.ot;if(c.od)o.od=true;m[d]=o}}if(Object.keys(W).length)weeks[w]=W}
+  return{savedAt:S.savedAt,team:on.map(p=>({id:p.id,name:(p.nick||p.name).trim()})),lobs:S.lobs.map(l=>({id:l.id,name:l.name,w:l.w,grp:l.grp,heavy:l.heavy})),weeks,stdH:S.stdH??9,nightFrom:S.nightFrom??22,nightTo:S.nightTo??8}}
 const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 
 const isWork=s=>/^\d\d:\d\d-/.test(s||'');
@@ -118,71 +128,87 @@ function cairo(){const o={};new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Ca
 const monOf=iso=>addDays(iso,-((new Date(iso+'T00:00:00Z').getUTCDay()+6)%7));
 const pos=h=>Math.max(0,Math.min(100,(h-T0)/SPAN*100));
 
-const $=s=>document.querySelector(s),app=$('#app');let S=null,ME=null,TAB='today',WK='',YM='',DAY='',CH={days:[],weeks:[]},NET='',ASK=null;
+const $=s=>document.querySelector(s),app=$('#app');let S=null,ME=null,MP='',VP='',TD='',TAB='today',WK='',YM='',DAY='',CH={days:[],weeks:[]},NET='',ASK=null;
 const store={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const dow=iso=>(new Date(iso+'T00:00:00Z').getUTCDay()+6)%7,time=c=>effS(c).replace('-','–'),cls=c=>kOf(c)||'no';
 const KEYS={a:'2 PM start',b:'3 PM start',n:'Night',off:'OFF',an:'Annual',cl:'Casual',sk:'Sick',ol:'Other leave'};
 const main=c=>!c?'Not planned':isWork(c.s)?time(c):c.s==='OFF'?'OFF':LVN[c.s]||c.s;
-const extra=(iso,c)=>{if(!c||!isWork(c.s))return'';const h=hrsAt(iso,'me');return[lobNames(c.l),h.ot?num(h.ot)+'h OT':'',h.rd?'RDOT, cancelled OFF':''].filter(Boolean).join('. ')};
-const row=iso=>{const c=at(iso,'me'),td=cairo().day;return`<li class="day ${cls(c)}${iso===td?' td':''}"><span class="d">${iso===td?'Today':iso===addDays(td,1)?'Tomorrow':FULL[dow(iso)].slice(0,3)}<span>${esc(fmt(iso))}</span></span><span><strong>${esc(main(c))}${CH.days.includes(iso)?'<span class="tag">Changed</span>':''}</strong>${extra(iso,c)?`<span class="l">${esc(extra(iso,c))}</span>`:''}</span></li>`};
+const extra=(iso,c)=>{if(!c||!isWork(c.s))return'';const h=hrsAt(iso,VP);return[lobNames(c.l),h.ot?num(h.ot)+'h OT':'',h.rd?'RDOT, cancelled OFF':''].filter(Boolean).join('. ')};
+const row=iso=>{const c=at(iso,VP),td=cairo().day;return`<li class="day ${cls(c)}${iso===td?' td':''}"><span class="d">${iso===td?'Today':iso===addDays(td,1)?'Tomorrow':FULL[dow(iso)].slice(0,3)}<span>${esc(fmt(iso))}</span></span><span><strong>${esc(main(c))}${VP===MP&&CH.days.includes(iso)?'<span class="tag">Changed</span>':''}</strong>${extra(iso,c)?`<span class="l">${esc(extra(iso,c))}</span>`:''}</span></li>`};
 /* minutes since midnight in Cairo, and the shift's own start and end */
 const nowMin=()=>{const[h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':');return h*60+ +m};
 const spanM=c=>{const[a,e]=effS(c).split('-').map(x=>{const[h,m]=x.split(':');return h*60+ +(m||0)});return[a,e<=a?e+1440:e]};
 const dur=m=>{const h=Math.floor(m/60),x=m%60;return[h?h+'h':'',x?x+'m':''].filter(Boolean).join(' ')||'a minute'};
-function today(){const td=cairo().day,n=nowMin(),y=addDays(td,-1),yc=at(y,'me');let iso=td,c=at(td,'me'),st='';
+function today(){const td=cairo().day,n=nowMin(),y=addDays(td,-1),yc=at(y,VP);let iso=td,c=at(td,VP),st='';
   if(yc&&isWork(yc.s)&&spanM(yc)[1]-1440>n){iso=y;c=yc;st=`On shift now, ends in ${dur(spanM(yc)[1]-1440-n)}`}
   else if(c&&isWork(c.s)){const[a,e]=spanM(c);st=n<a?`Starts in ${dur(a-n)}`:n<e?`On shift now, ends in ${dur(e-n)}`:'Finished for today'}
-  let nx='';if(!c||!isWork(c.s)||st==='Finished for today')for(let i=1;i<22;i++){const d=addDays(td,i),k=at(d,'me');if(k&&isWork(k.s)){nx=`Next shift: ${i===1?'tomorrow':FULL[dow(d)]+' '+fmt(d)}, ${time(k).replace('–','\u2060–\u2060')}`;break}}
+  let nx='';if(!c||!isWork(c.s)||st==='Finished for today')for(let i=1;i<22;i++){const d=addDays(td,i),k=at(d,VP);if(k&&isWork(k.s)){nx=`Next shift: ${i===1?'tomorrow':FULL[dow(d)]+' '+fmt(d)}, ${time(k).replace('–','\u2060–\u2060')}`;break}}
   const on=c&&isWork(c.s);
-  return`<h1>${esc(S.team[0].name)}</h1><p class="mut">${esc(FULL[dow(td)])} ${esc(fmt(td))}, Cairo time</p>${news()}
+  return`<p class="mut">${esc(FULL[dow(td)])} ${esc(fmt(td))}, Cairo time</p>${news()}
   <section class="hero ${cls(c)}"><p>${iso===td?'Today':'Last night'}</p><p class="big">${esc(main(c))}</p>${extra(iso,c)?`<p>${esc(extra(iso,c))}</p>`:''}${st?`<p class="st">${st}</p>`:''}${nx?`<p class="st">${esc(nx)}</p>`:''}</section>
   <h2>Next 7 days</h2><ul>${[1,2,3,4,5,6,7].map(i=>row(addDays(td,i))).join('')}</ul>${install()}${foot()}`}
-const news=()=>CH.days.length||CH.weeks.length?`<div class="box" role="status">${CH.days.length?`<p><b>Your schedule changed</b></p><p>${CH.days.map(d=>esc(FULL[dow(d)].slice(0,3)+' '+fmt(d))).join(', ')}</p>`:''}${CH.weeks.length?`<p><b>New ${CH.weeks.length>1?'weeks':'week'} added</b></p><p>${CH.weeks.map(w=>'Week '+weekNo(w)).join(', ')}</p>`:''}<button data-ok>OK, I saw it</button></div>`:'';
-const foot=()=>`<div class="ft"><span>${NET==='off'?'No internet. Showing the last copy, from ':'Schedule saved '}${new Date(S.savedAt).toLocaleString('en-GB',{timeZone:'Africa/Cairo',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span><button class="txt" data-ref>Check for updates</button><button class="txt" data-out>Sign out</button></div>`;
+const nameOf=id=>S.team.find(p=>p.id===id)?.name||'';
+const who=()=>`<div class="who"><label><select id="vp" aria-label="Show the schedule of">${S.team.map(p=>`<option value="${esc(p.id)}"${p.id===VP?' selected':''}>${esc(p.name)}${p.id===MP?' (me)':''}</option>`).join('')}</select></label>${VP===MP?'':'<button data-mine>Back to me</button>'}</div>`;
+const news=()=>VP!==MP?'':CH.days.length||CH.weeks.length?`<div class="box" role="status">${CH.days.length?`<p><b>Your schedule changed</b></p><p>${CH.days.map(d=>esc(FULL[dow(d)].slice(0,3)+' '+fmt(d))).join(', ')}</p>`:''}${CH.weeks.length?`<p><b>New ${CH.weeks.length>1?'weeks':'week'} added</b></p><p>${CH.weeks.map(w=>'Week '+weekNo(w)).join(', ')}</p>`:''}<button data-ok>OK, I saw it</button></div>`:'';
+const foot=()=>`<div class="ft"><span>${NET==='off'?'No internet. Showing the last copy, from ':'Schedule saved '}${new Date(S.savedAt).toLocaleString('en-GB',{timeZone:'Africa/Cairo',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span><button class="txt" data-ref>Check for updates</button><button class="txt" data-me>I am not ${esc(nameOf(MP))}</button><button class="txt" data-out>Sign out</button></div>`;
 const nav=(t,sub,k)=>`<div class="nav"><button data-${k}="-1" aria-label="Previous">‹</button><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><button data-${k}="1" aria-label="Next">›</button></div>`;
 const sums=r=>`<div class="sum">${[['Shifts',r.d],['Hours',num(r.t)],['Night hours',num(r.n)],['OT hours',num(r.ot)],['RDOT hours',num(r.rd)],['Leave days',r.lv]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
 const back=(show,t)=>show?`<button data-now style="width:100%;margin-top:12px">${t}</button>`:'';
 const seven=w=>[0,1,2,3,4,5,6].map(i=>addDays(w,i));
-function week(){const ds=seven(WK);return nav('Week '+weekNo(WK),`${esc(fmt(WK))} to ${esc(fmt(ds[6]))} ${ds[6].slice(0,4)}`,'w')+`<ul>${ds.map(row).join('')}</ul>${sums(total('me',ds))}${back(WK!==monOf(cairo().day),'Go to this week')}`}
+function week(){const ds=seven(WK);return nav('Week '+weekNo(WK),`${esc(fmt(WK))} to ${esc(fmt(ds[6]))} ${ds[6].slice(0,4)}`,'w')+`<ul>${ds.map(row).join('')}</ul>${sums(total(VP,ds))}${back(WK!==monOf(cairo().day),'Go to this week')}`}
 const leg=()=>`<div class="leg">${Object.entries(KEYS).map(([k,v])=>`<span><i class="${k}"></i>${v}</span>`).join('')}</div>`;
 function month(){const y=+YM.slice(0,4),m=+YM.slice(5)-1,ds=daysOf(y,m),td=cairo().day;if(!ds.includes(DAY))DAY=ds.includes(td)?td:'';
-  return nav(MN[m]+' '+y,'','m')+`<div class="cal">${FULL.map(d=>`<span aria-hidden="true">${d.slice(0,2)}</span>`).join('')}${ds.map((iso,i)=>{const c=at(iso,'me');return`<button data-d="${iso}" class="${cls(c)}${iso===td?' td':''}"${i?'':` style="grid-column-start:${dow(iso)+1}"`} aria-pressed="${iso===DAY}" aria-label="${esc(FULL[dow(iso)]+' '+fmt(iso)+', '+main(c))}">${+iso.slice(8)}<small>${!c?'':isWork(c.s)?effS(c).slice(0,5):esc(c.s)}</small></button>`}).join('')}</div>${leg()}${DAY?`<ul>${row(DAY)}</ul>`:''}${sums(total('me',ds))}${back(YM!==td.slice(0,7),'Go to this month')}`}
-function year(){const y=+YM.slice(0,4),td=cairo().day;return nav(y,'','y')+sums(total('me',MN.flatMap((_,m)=>daysOf(y,m))))+`<div class="yr">${MN.map((n,m)=>{const ds=daysOf(y,m);return`<button data-mo="${m}" class="${ds.some(d=>at(d,'me'))?'':'pl'}" aria-label="Open ${n} ${y}">${n.slice(0,3)}<span>${'<i class="z"></i>'.repeat(dow(ds[0]))}${ds.map(d=>`<i class="${kOf(at(d,'me'))}"></i>`).join('')}</span></button>`}).join('')}</div>${leg()}${back(YM.slice(0,4)!==td.slice(0,4),'Go to this year')}`}
-const SC={today,week,month,year};
-function draw(top){if(!S)return;app.className='';app.innerHTML=SC[TAB]();$('#tabs').hidden=false;document.querySelectorAll('#tabs button').forEach(b=>b.dataset.t===TAB?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(top)scrollTo(0,0)}
+  return nav(MN[m]+' '+y,'','m')+`<div class="cal">${FULL.map(d=>`<span aria-hidden="true">${d.slice(0,2)}</span>`).join('')}${ds.map((iso,i)=>{const c=at(iso,VP);return`<button data-d="${iso}" class="${cls(c)}${iso===td?' td':''}"${i?'':` style="grid-column-start:${dow(iso)+1}"`} aria-pressed="${iso===DAY}" aria-label="${esc(FULL[dow(iso)]+' '+fmt(iso)+', '+main(c))}">${+iso.slice(8)}<small>${!c?'':isWork(c.s)?effS(c).slice(0,5):esc(c.s)}</small></button>`}).join('')}</div>${leg()}${DAY?`<ul>${row(DAY)}</ul>`:''}${sums(total(VP,ds))}${back(YM!==td.slice(0,7),'Go to this month')}`}
+function year(){const y=+YM.slice(0,4),td=cairo().day;return nav(y,'','y')+sums(total(VP,MN.flatMap((_,m)=>daysOf(y,m))))+`<div class="yr">${MN.map((n,m)=>{const ds=daysOf(y,m);return`<button data-mo="${m}" class="${ds.some(d=>at(d,VP))?'':'pl'}" aria-label="Open ${n} ${y}">${n.slice(0,3)}<span>${'<i class="z"></i>'.repeat(dow(ds[0]))}${ds.map(d=>`<i class="${kOf(at(d,VP))}"></i>`).join('')}</span></button>`}).join('')}</div>${leg()}${back(YM.slice(0,4)!==td.slice(0,4),'Go to this year')}`}
+/* everyone, one week: the grid, then the chosen day by shift with LOBs */
+const mrow=(p,c)=>`<li class="day ${cls(c)}${p.id===MP?' me':''}"><span class="d">${esc(p.name)}</span><span><strong>${esc(main(c))}</strong>${c&&isWork(c.s)?`<span class="l">${esc([lobNames(c.l),c.ot?'OT':'',c.od?'RDOT':''].filter(Boolean).join('. '))}</span>`:''}</span></li>`;
+function team(){const ds=seven(WK),td=cairo().day;if(!ds.includes(TD))TD=ds.includes(td)?td:ds[0];
+  const g={D:[],N:[],X:[],Z:[]};S.team.forEach(p=>{const c=at(TD,p.id);g[!c?'Z':isWork(c.s)?blockOf(c.s):'X'].push([p,c])});for(const k of'DN')g[k].sort((a,b)=>a[1].s<b[1].s?-1:a[1].s>b[1].s?1:0);
+  const sec=(k,n)=>g[k].length?`<section class="gr"><h2>${n}<span>${g[k].length}</span></h2><ul>${g[k].map(([p,c])=>mrow(p,c)).join('')}</ul></section>`:'';
+  return nav('Week '+weekNo(WK),`${esc(fmt(WK))} to ${esc(fmt(ds[6]))} ${ds[6].slice(0,4)}`,'w')+`<div class="tb"><table><colgroup><col class="nm"></colgroup><thead><tr><td></td>${ds.map(d=>`<th scope="col"><button data-td="${d}" class="${d===td?'td':''}" aria-pressed="${d===TD}" aria-label="${esc(FULL[dow(d)]+' '+fmt(d))}">${FULL[dow(d)].slice(0,2)}<b>${+d.slice(8)}</b></button></th>`).join('')}</tr></thead><tbody>${S.team.map(p=>`<tr${p.id===MP?' class="me"':''}><th scope="row"><button data-see="${esc(p.id)}">${esc(p.name)}</button></th>${ds.map(d=>{const c=at(d,p.id),w=c&&isWork(c.s);return`<td class="${cls(c)}" data-c="${p.id}|${d}"><span class="sh">${!c?'':w?effS(c).slice(0,5):esc(c.s)}</span><span class="lg">${!c?'':esc(w?time(c):main(c))}</span>${w?`<small>${esc(lobNames(c.l))}</small>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>${leg()}
+  <h2 style="font-size:23px;font-weight:900">${esc(FULL[dow(TD)])} ${esc(fmt(TD))}</h2><div class="gs">${sec('D','Day shift')}${sec('N','Night shift')}${sec('X','Off and leave')}${sec('Z','Not planned')}</div>${back(WK!==monOf(td),'Go to this week')}${foot()}`}
+const SC={today,week,month,year,team};
+function draw(top){if(!S)return;app.className=TAB==='team'?'wide':'';app.innerHTML=(TAB==='team'?'':who())+SC[TAB]();$('#tabs').hidden=false;document.querySelectorAll('#tabs button').forEach(b=>b.dataset.t===TAB?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(top)scrollTo(0,0)}
 /* installing on the phone */
 const alone=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,ios=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),droid=()=>/android/i.test(navigator.userAgent);
-const install=()=>alone()?'':ASK?`<div class="box"><p><b>Put this app on your home screen</b></p><button class="pri" data-inst>Install the app</button></div>`:ios()?`<div class="box"><p><b>Put this app on your iPhone${S?'':' first'}</b></p><p>In Safari, tap Share, then Add to Home Screen. Open Avengers from there and type your code in it.</p></div>`:droid()?`<div class="box"><p><b>Put this app on your phone</b></p><p>In Chrome, open the menu (three dots) and tap Add to Home screen.</p></div>`:'';
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ASK=e;S?(TAB==='today'&&draw()):$('#inst')&&($('#inst').innerHTML=install())});addEventListener('appinstalled',()=>{ASK=null;if(S)draw()});
-function signin(err,val=''){S=ME=null;$('#tabs').hidden=true;app.className='in';app.innerHTML=`<img src="icon-192.png" alt=""><h1>Your schedule</h1><p class="mut">Type the personal code you were given. You only do this once on this phone.</p><form id="f"><label for="c">Personal code</label><input id="c" type="text" value="${esc(val)}" placeholder="xxxx-xxxx" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12"><p class="er" role="alert">${err||''}</p><button class="pri">Open my schedule</button></form><div id="inst">${install()}</div>`;
-  $('#f').onsubmit=async e=>{e.preventDefault();const v=$('#c').value,b=$('#f button');if(norm(v).length!==8){$('.er').textContent='The code has 8 letters and numbers.';return}b.disabled=true;b.textContent='Opening';
-    let t,k;try{k=await derive(v);t=await get(k.f)}catch(x){signin('Could not connect. Check the internet and try again.',v);return}
-    try{if(!t)throw 0;S=await open_(await rawKey(k.k),t)}catch(x){signin('That code is not right. Check it, or ask your scheduler for a new one.',v);return}
-    ME=k;store.set('me',{k,t});store.set('seen',S.weeks);CH={days:[],weeks:[]};NET='';start()}}
+const install=()=>alone()?'':ASK?`<div class="box"><p><b>Put this app on your home screen</b></p><button class="pri" data-inst>Install the app</button></div>`:ios()?`<div class="box"><p><b>Put this app on your iPhone${S?'':' first'}</b></p><p>In Safari, tap Share, then Add to Home Screen. Open Avengers from there and type the password in it.</p></div>`:droid()?`<div class="box"><p><b>Put this app on your phone</b></p><p>In Chrome, open the menu (three dots) and tap Add to Home screen.</p></div>`:'';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ASK=e;S?(MP&&TAB==='today'&&draw()):$('#inst')&&($('#inst').innerHTML=install())});addEventListener('appinstalled',()=>{ASK=null;if(S&&MP)draw()});
+function signin(err,val=''){S=ME=null;MP=VP='';$('#tabs').hidden=true;app.className='in';app.innerHTML=`<img src="icon-192.png" alt=""><h1>Team schedule</h1><p class="mut">Type the team password. You only do this once on this phone.</p><form id="f"><label for="c">Team password</label><input id="c" type="text" value="${esc(val)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24"><p class="er" role="alert">${err||''}</p><button class="pri">Open the schedule</button></form><div id="inst">${install()}</div>`;
+  $('#f').onsubmit=async e=>{e.preventDefault();const v=$('#c').value,b=$('#f button');if(!norm(v)){$('.er').textContent='Type the team password first.';return}b.disabled=true;b.textContent='Opening';
+    let t,k;try{k=await teamRaw(v);t=await get();if(!t)throw 0}catch(x){signin('Could not connect. Check the internet and try again.',v);return}
+    try{S=await open_(await rawKey(k),t.d)}catch(x){signin('That password is not right. Check it, or ask your scheduler.',v);return}
+    ME={k,v:t.v};NET='';store.set('team',{...ME,d:t.d});pick()}}
+function pick(){$('#tabs').hidden=true;app.className='in';app.innerHTML=`<h1>Who are you?</h1><p class="mut">Pick your name. The app opens on your schedule, and you can still see everyone.</p><div class="pick">${S.team.map(p=>`<button data-iam="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>`;scrollTo(0,0)}
+const iam=id=>{MP=VP=id;store.set('iam',id);store.set('seen',mineOf());CH={days:[],weeks:[]};start()};
+const mineOf=()=>Object.fromEntries(Object.entries(S.weeks).filter(([,r])=>r[MP]).map(([w,r])=>[w,r[MP]]));
 const start=()=>{const td=cairo().day;WK=monOf(td);YM=td.slice(0,7);DAY='';TAB='today';draw(true)};
 /* newest from GitHub first, then from the site's own copy */
-async function get(f){try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${f}?ref=main&t=${Date.now()}`,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok)return await r.text();if(r.status===404)return null}catch(e){}
-  const r=await fetch(f+'?t='+Date.now(),{cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw 0;return r.text()}
+const split=s=>{const i=s.indexOf('|');return i<1?null:{v:+s.slice(0,i),d:s.slice(i+1)}};
+async function get(){try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/team.txt?ref=main&t=${Date.now()}`,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok)return split(await r.text())}catch(e){}
+  const r=await fetch('team.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return split(await r.text())}
 /* what is different from what this RTA last confirmed, from today on */
-function changes(){const old=store.get('seen')||S.weeks,td=cairo().day;CH={days:[],weeks:[]};for(const w of new Set([...Object.keys(old),...Object.keys(S.weeks)])){if(addDays(w,6)<td)continue;const a=old[w]?.me,b=S.weeks[w]?.me;if(!a){CH.weeks.push(w);continue}
+function changes(){const now=mineOf(),old=store.get('seen')||now,td=cairo().day;CH={days:[],weeks:[]};for(const w of new Set([...Object.keys(old),...Object.keys(now)])){if(addDays(w,6)<td)continue;const a=old[w],b=now[w];if(!a){CH.weeks.push(w);continue}
     seven(w).forEach((d,i)=>{if(d>=td&&JSON.stringify(a[i]??null)!==JSON.stringify(b?.[i]??null))CH.days.push(d)})}CH.days.sort();CH.weeks.sort()}
-let last=0;async function refresh(){const who=ME;if(!who)return;last=Date.now();let t;try{t=await get(who.f)}catch(e){if(ME===who){NET='off';draw()}return}if(ME!==who)return;
-  if(!t){wipe();signin('Your code was replaced. Type the new one.');return}
-  try{const n=await open_(await rawKey(who.k),t);if(ME!==who)return;NET='';if(!(n.savedAt<S.savedAt)){S=n;store.set('me',{k:who,t});changes()}draw()}catch(e){}}
-const wipe=()=>{store.del('me');store.del('seen');store.del('my-schedule-code')};
+let last=0;async function refresh(){const k=ME;if(!k)return;last=Date.now();let t;try{t=await get();if(!t)throw 0}catch(e){if(ME===k){NET='off';if(MP)draw()}return}if(ME!==k)return;
+  let n;try{n=await open_(await rawKey(k.k),t.d)}catch(e){if(ME===k&&t.v>k.v){wipe();signin('The team password was changed. Type the new one.')}return}
+  if(ME!==k)return;NET='';if(!(n.savedAt<S.savedAt)){S=n;store.set('team',{...k,d:t.d});if(MP&&!nameOf(MP)){MP=VP='';store.del('iam');pick();return}if(!nameOf(VP))VP=MP;if(MP)changes()}if(MP&&document.activeElement?.id!=='vp')draw()}
+const wipe=()=>['team','iam','seen','me','my-schedule-code'].forEach(store.del);
 const shiftM=n=>{const d=new Date(Date.UTC(+YM.slice(0,4),+YM.slice(5)-1+n,1));YM=d.toISOString().slice(0,7);DAY=''};
 const move=(k,n)=>{k==='w'?WK=addDays(WK,7*n):shiftM(k==='m'?n:12*n);draw()};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if('inst' in d){const a=ASK;ASK=null;a?.prompt();await a?.userChoice;S?draw():$('#inst').innerHTML=install();return}if(!S)return;
+  if('inst' in d){const a=ASK;ASK=null;a?.prompt();await a?.userChoice;S?MP&&draw():$('#inst').innerHTML=install();return}if(!S)return;
+  if(d.iam){iam(d.iam);return}if('me' in d){MP=VP='';pick();return}if('mine' in d){VP=MP;draw();return}if(d.see){VP=d.see;TAB='week';draw(true);return}if(d.td){TD=d.td;draw();$(`[data-td="${d.td}"]`)?.focus({preventScroll:true});return}
   if(d.t){if(d.t===TAB)return;TAB=d.t;draw(true)}else if(d.w)move('w',+d.w);else if(d.m)move('m',+d.m);else if(d.y)move('y',+d.y);
   else if(d.d){DAY=d.d;draw();$(`[data-d="${d.d}"]`)?.focus()}else if(d.mo){YM=YM.slice(0,5)+String(+d.mo+1).padStart(2,'0');DAY='';TAB='month';draw(true)}
-  else if('now' in d){const td=cairo().day;WK=monOf(td);YM=td.slice(0,7);draw(true)}else if('ok' in d){store.set('seen',S.weeks);CH={days:[],weeks:[]};draw()}
+  else if('now' in d){const td=cairo().day;WK=monOf(td);YM=td.slice(0,7);draw(true)}else if('ok' in d){store.set('seen',mineOf());CH={days:[],weeks:[]};draw()}
   else if('ref' in d){b.textContent='Checking';await refresh();const r=$('[data-ref]');if(r)r.textContent=NET==='off'?'No connection':'Up to date'}
-  else if('out' in d){if(!d.sure){d.sure=1;b.textContent='You will need your code again. Press to sign out';return}wipe();signin()}});
+  else if('out' in d){if(!d.sure){d.sure=1;b.textContent='You will need the password again. Press to sign out';return}wipe();signin()}});
+document.addEventListener('change',e=>{if(e.target.id==='vp'){VP=e.target.value;draw();$('#vp').focus({preventScroll:true})}});
 /* swipe sideways to move between weeks, months and years */
-let tx=0,ty=0;app.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});app.addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX-tx,y=e.changedTouches[0].clientY-ty;if(S&&TAB!=='today'&&Math.abs(x)>70&&Math.abs(x)>2*Math.abs(y))move(TAB[0],x<0?1:-1)},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S){draw();if(Date.now()-last>60000)refresh()}});
-setInterval(()=>{if(document.hidden||!S)return;if(Date.now()-last>9e5)refresh();else if(TAB==='today'&&!document.activeElement?.closest('main button'))draw()},60000);
+let tx=0,ty=0;app.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});app.addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX-tx,y=e.changedTouches[0].clientY-ty;if(S&&MP&&TAB!=='today'&&!e.target.closest('.tb,select')&&Math.abs(x)>70&&Math.abs(x)>2*Math.abs(y))move(TAB==='team'?'w':TAB[0],x<0?1:-1)},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&MP){draw();if(Date.now()-last>60000)refresh()}});
+setInterval(()=>{if(document.hidden||!S||!MP)return;if(Date.now()-last>9e5)refresh();else if(TAB==='today'&&!document.activeElement?.closest('main button,select'))draw()},60000);
 (async()=>{if(location.hash)history.replaceState(null,'',location.pathname);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-  const m=store.get('me');if(!m){signin();return}try{S=await open_(await rawKey(m.k.k),m.t);ME=m.k}catch(e){wipe();signin();return}changes();start();refresh()})();
+  const m=store.get('team');if(!m){wipe();signin();return}try{S=await open_(await rawKey(m.k),m.d);ME={k:m.k,v:m.v}}catch(e){wipe();signin();return}
+  MP=VP=store.get('iam')||'';if(!nameOf(MP)){MP=VP='';pick()}else{changes();start()}refresh()})();
 }</script></body></html>
