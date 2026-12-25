@@ -80,17 +80,17 @@ $('#np').onclick=async e=>{const b=e.target,v=$('#tpw').value.trim(),n=m=>$('#tn
   const o=[BOX.team,BOX.teamAt];BOX.team=v;BOX.teamAt=Date.now();b.disabled=true;n('Saving');try{await commit(BOX.html);links();n('Password changed. Everyone signs in again with the new one.')}catch(x){[BOX.team,BOX.teamAt]=o;b.disabled=false;n(x.say||'Not changed. Try again')}};
 const taken=async(v,but)=>{const k=await adminRaw(v);return BOX.admins.some(a=>a.id!==but&&a.k===k)};
 let ED='';const own=()=>BOX.admins.find(a=>a.id===ME)?.owner,when=t=>new Date(t).toLocaleString('en-GB',{timeZone:'Africa/Cairo',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-const admins=()=>{const me=BOX.admins.find(a=>a.id===ME),o=own();$('#dl').innerHTML=BOX.admins.map(a=>`<div class="r"><b>${esc(a.name)}${a.id===ME?' (you)':''}${a.owner?', owner':''}</b>${o||a.id===ME?`<button data-pw="${esc(a.id)}">Change password</button>`:''}${o&&!a.owner?`<button data-rm="${esc(a.id)}">Remove</button>`:''}</div>`).join('');
-  const e=BOX.admins.find(a=>a.id===ED);$('#df').hidden=!o&&!e;$('#dh').textContent=e?'New password for '+e.name:'Add an admin';$('#dn').hidden=$('label[for=dn]').hidden=!!e;$('#ds').textContent=e?'Save password':'Add admin';$('#dc').hidden=!e;$('#dn').value=$('#dp').value='';
+const admins=()=>{const me=BOX.admins.find(a=>a.id===ME),o=own();$('#dl').innerHTML=BOX.admins.map(a=>`<div class="r"><b>${esc(a.name)}${a.id===ME?' (you)':''}${a.owner?', owner':''}</b>${o||a.id===ME?`<button data-pw="${esc(a.id)}">${o?'Edit':'Change password'}</button>`:''}${o&&!a.owner?`<button data-rm="${esc(a.id)}">Remove</button>`:''}</div>`).join('');
+  const e=BOX.admins.find(a=>a.id===ED);$('#df').hidden=!o&&!e;$('#dh').textContent=e?(o?'Edit ':'New password for ')+e.name:'Add an admin';$('#dn').hidden=$('label[for=dn]').hidden=!!e&&!o;$('label[for=dp]').textContent=e&&o?'New password (leave empty to keep the old one)':'Password';$('#ds').textContent=e?'Save':'Add admin';$('#dc').hidden=!e;$('#dp').value='';$('#dn').value=e?e.name:'';
   $('#dg').innerHTML=(BOX.log||[]).slice(0,8).map(l=>`<p style="margin:0">${esc(l.n)}, ${esc(when(l.t))}</p>`).join('')||'<p>Nothing saved yet.</p>'};
 $('#db').onclick=()=>{ED='';$('#de').textContent='';admins();$('#dd').showModal()};$('#dc').onclick=()=>{ED='';$('#de').textContent='';admins()};
 $('#dl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;$('#de').textContent='';if(b.dataset.pw){ED=b.dataset.pw;admins();$('#dp').focus();return}
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Their password stops. Press again';return}const old=BOX.admins;b.disabled=true;BOX.admins=old.filter(a=>a.id!==b.dataset.rm);try{await commit(BOX.html);admins()}catch(x){BOX.admins=old;admins();$('#de').textContent=x.say||'Not removed. Try again'}};
 $('#df').onsubmit=async e=>{e.preventDefault();const er=m=>$('#de').textContent=m,v=$('#dp').value,nm=$('#dn').value.trim(),id=ED;er('');
-  if(!id&&!nm){er('Type the name first.');return}if(!id&&BOX.admins.some(a=>a.name.toLowerCase()===nm.toLowerCase())){er('That name is already an admin.');return}
-  if(norm(v).length<8){er('Use at least 8 English letters or numbers.');return}if(norm(v)===norm(BOX.team)){er('Use a different password from the team one.');return}
-  $('#ds').disabled=true;const old=BOX.admins,oraw=RAW;try{if(await taken(v,id)){er('Another admin uses that password. Choose a different one.');return}const k=await adminRaw(v);
-    BOX.admins=id?old.map(a=>a.id===id?{...a,k}:a):[...old,{id:newCode(8),name:nm,k}];if(id===ME)RAW=k;
+  if((!id||own())&&!nm){er('Type the name first.');return}if((!id||own())&&BOX.admins.some(a=>a.id!==id&&a.name.toLowerCase()===nm.toLowerCase())){er('That name is already an admin.');return}
+  const keep=id&&own()&&!norm(v);if(!keep&&norm(v).length<6){er('Use at least 6 English letters or numbers.');return}if(!keep&&norm(v)===norm(BOX.team)){er('Use a different password from the team one.');return}
+  $('#ds').disabled=true;const old=BOX.admins,oraw=RAW;try{if(!keep&&await taken(v,id)){er('Another admin uses that password. Choose a different one.');return}const k=keep?old.find(a=>a.id===id).k:await adminRaw(v);
+    BOX.admins=id?old.map(a=>a.id===id?{...a,k,name:own()?nm:a.name}:a):[...old,{id:newCode(8),name:nm,k}];if(id===ME)RAW=k;
     try{await commit(BOX.html)}catch(x){BOX.admins=old;RAW=oraw;er(x.say||'Not saved. Try again');return}if(id===ME)try{await keepTok()}catch(x){}ED='';admins();er('')}finally{$('#ds').disabled=false}};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('#tf').onsubmit=e=>{e.preventDefault();$('#ts').click()};
