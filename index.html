@@ -65,7 +65,10 @@ const teamRaw=c=>DV[norm(c)]??=(async()=>b64(new Uint8Array(await crypto.subtle.
 const rawKey=k=>crypto.subtle.importKey('raw',unb64(k),'AES-GCM',false,['encrypt','decrypt']);
 /* team.txt: when the password was set, then the locked schedule */
 const teamFile=async(S,pass,at)=>at+'|'+await seal(await rawKey(await teamRaw(pass)),teamView(S));
-const passKey=async p=>crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('rta-schedule-admin-v2'),iterations:600000,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(norm(p)),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+/* admin.txt: one random key locks the tool, and that key is locked once per admin with their own password. A new key every save, so a removed admin's password opens nothing saved later */
+const adminRaw=async p=>b64(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('rta-schedule-admin-v3'),iterations:600000,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(norm(p)),'PBKDF2',false,['deriveBits']),256)));
+const lockBox=async x=>{const dk=b64(crypto.getRandomValues(new Uint8Array(32))),a=[];for(const m of x.admins)a.push(await seal(await rawKey(m.k),{dk,id:m.id}));return JSON.stringify({v:3,a,d:await seal(await rawKey(dk),x)})};
+const openBox=async(t,raw)=>{const o=JSON.parse(t);for(const l of o.a){let m;try{m=await open_(await rawKey(raw),l)}catch(e){continue}return{box:await open_(await rawKey(m.dk),o.d),id:m.id}}return null};
 const seal=async(k,o)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),z=new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,z)),u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);return b64(u)};
 const open_=async(k,s)=>{const u=unb64(s),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},k,u.subarray(12));return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text())};
 const stateOf=html=>JSON.parse(html.match(/<script type="application\/json" id="state">([\s\S]*?)<\/script>/)[1]);
