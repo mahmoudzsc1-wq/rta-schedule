@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Schedule admin</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' https://cdnjs.cloudflare.com;style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;connect-src 'self' https://api.github.com;img-src data: blob:;frame-src 'self' blob:;base-uri 'none';form-action 'none'">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&amp;display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#17181b;color:#f6f4ef;font:16px/1.5 Archivo,system-ui,sans-serif;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid #3a3d44;background:#2d3036;padding:0 14px}button{cursor:pointer;font-weight:600}button.p{background:#f6f4ef;color:#17181b;border-color:#f6f4ef}input{background:#0f1012;width:100%;font-size:16px}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.lock{max-width:440px;margin:16vh auto 0;padding:0 16px;width:100%}h1{font-size:36px;font-weight:900;font-stretch:118%;margin:0 0 10px;line-height:1.05}h2{font-size:22px;font-weight:800;margin:0 0 6px}p{margin:0 0 12px;color:#b0b3ba}.er{color:#ff928a}.lock button{width:100%;margin-top:10px}
+#bar{display:none;gap:8px;align-items:center;padding:8px 12px;background:#0f1012;border-bottom:1px solid #3a3d44;flex-wrap:wrap}#bar span{margin-right:auto;font-size:15px;color:#b0b3ba}iframe{border:0;flex:1;width:100%;display:none;background:#17181b}
+.on #bar{display:flex}.on iframe{display:block}.on .lock{display:none}
+dialog{border:1px solid #3a3d44;border-radius:14px;background:#202226;color:inherit;width:min(720px,94vw);padding:20px;max-height:88vh;overflow:auto}dialog::backdrop{background:rgba(8,8,10,.75)}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #3a3d44}.r b{flex:1 1 130px}.x{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+</style></head><body><form class="lock" id="lk"><h1>Schedule admin</h1><p>Enter the admin password to open the full tool.</p><input type="password" id="pw" aria-label="Admin password" autocomplete="current-password"><p class="er" id="er" role="alert"></p><button class="p">Unlock</button></form>
+<div id="bar"><span id="ms" role="status">Unlocked</span><button id="lb">Team links</button><button id="tb">GitHub key</button></div><iframe id="fr" title="Schedule tool"></iframe>
+<dialog id="ld"><h2>Team links</h2><p>Each link opens one RTA's own schedule, for every week. Send it to that person only. A new link stops the old one.</p><div id="ll"></div><div class="x"><button data-x>Close</button></div></dialog>
+<dialog id="td"><form method="dialog" id="tf"><h2>GitHub key</h2><p>Saving needs a GitHub key with permission to write to this one repository. In GitHub open Settings, Developer settings, Fine-grained tokens, choose only the rta-schedule repository and set Contents to Read and write. The key stays on this device, locked with your admin password.</p><input type="password" id="tk" aria-label="GitHub key" autocomplete="off"><p class="er" id="te" role="alert"></p><div class="x"><button type="button" data-x>Cancel</button><button type="button" class="p" id="ts">Save key</button></div></form></dialog>
+<script>{
+const REPO='mahmoudzsc1-wq/rta-schedule';
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
+const ABC='abcdefghjkmnpqrstuvwxyz23456789';
+const newCode=n=>{let s='';while(s.length<n){for(const b of crypto.getRandomValues(new Uint8Array(n)))if(b<248&&s.length<n)s+=ABC[b%31]}return s};
+/* personal codes are 24 random characters, so one hash is enough; the admin password also goes through PBKDF2 */
+const codeKey=async c=>crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',enc.encode('key:'+c)),'AES-GCM',false,['encrypt','decrypt']);
+const fileOf=async c=>'s/'+[...new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode('file:'+c)))].slice(0,16).map(b=>b.toString(16).padStart(2,'0')).join('')+'.txt';
+const passKey=async p=>crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('rta-schedule-admin-v1'),iterations:600000,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const seal=async(k,o)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),z=new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,z)),u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);return b64(u)};
+const open_=async(k,s)=>{const u=unb64(s),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},k,u.subarray(12));return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text())};
+const stateOf=html=>JSON.parse(html.match(/<script type="application\/json" id="state">([\s\S]*?)<\/script>/)[1]);
+/* what one RTA receives: their own cells and nothing about anyone else */
+function mine(S,pid){const p=S.team.find(x=>x.id===pid),weeks={};for(const w in S.weeks){const r=S.weeks[w][pid];if(r&&Object.keys(r).length){weeks[w]={me:{}};for(const d in r){const c=r[d],o={s:c.s};if(c.l)o.l=c.l;if(c.ot)o.ot=c.ot;if(c.od)o.od=true;weeks[w].me[d]=o}}}
+  return{savedAt:S.savedAt,team:[{id:'me',name:p.nick||p.name}],lobs:S.lobs.map(l=>({id:l.id,name:l.name,w:l.w,grp:l.grp,heavy:l.heavy})),weeks,stdH:S.stdH??9,nightFrom:S.nightFrom??22,nightTo:S.nightTo??8}}
+
+const $=s=>document.querySelector(s),API='https://api.github.com/repos/'+REPO,SHIM='<script id="host-shim">window.claude={use:n=>parent.hostUse(n)};window.RTA_LINK=id=>parent.rtaLink(id)<\/script>';
+let KEY=null,BOX=null,SHA='',TOK='',wantTok=null;
+const say=m=>$('#ms').textContent=m,esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const gh=async(p,o={})=>{const r=await fetch(API+p,{...o,cache:'no-store',headers:{Accept:'application/vnd.github+json',...(TOK?{Authorization:'Bearer '+TOK}:{}),...(o.body?{'Content-Type':'application/json'}:{})}});if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}return r.json()};
+async function fetchBox(){try{const r=await gh('/contents/admin.txt?ref=main&t='+Date.now());return{t:atob(r.content.replace(/\s/g,'')),sha:r.sha}}catch(e){const r=await fetch('admin.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw e;return{t:await r.text(),sha:''}}}
+$('#lk').onsubmit=async e=>{e.preventDefault();$('#er').textContent='Opening';let b;try{b=await fetchBox()}catch(x){$('#er').textContent='The schedule could not be loaded. Check the internet and try again.';return}
+  try{KEY=await passKey($('#pw').value.trim());BOX=await open_(KEY,b.t)}catch(x){$('#er').textContent='That password is not right.';return}
+  SHA=b.sha;$('#pw').value='';$('#er').textContent='';try{const s=localStorage.getItem('sched-admin-tok');if(s)TOK=(await open_(KEY,s)).t}catch(x){}
+  document.body.classList.add('on');show();say(TOK?'Unlocked':'Unlocked. Add your GitHub key to be able to save')};
+const show=()=>{$('#fr').srcdoc=BOX.html.replace(/<head>/,'<head>'+SHIM)};
+window.rtaLink=id=>BOX?.codes[id]?location.origin+location.pathname.replace(/[^/]*$/,'')+'#'+BOX.codes[id]:'';
+const fail=(m)=>{say(m);const e=new Error(m);e.say=m;return e};
+let busy=false;
+/* one commit: the locked tool plus one locked file per RTA */
+async function commit(html,drop=[]){if(busy)throw fail('Still saving the last change. Try again in a moment');if(!TOK){$('#td').showModal();throw fail('Add your GitHub key first, then save again')}busy=true;say('Saving');
+  try{const S=stateOf(html),codes={...BOX.codes};S.team.forEach(p=>{if(!codes[p.id])codes[p.id]=newCode(24)});
+    const next={html,codes},files={'admin.txt':await seal(KEY,next)},on=S.team.filter(p=>p.on!==false),gone=[...drop];
+    for(const p of S.team){const f=await fileOf(codes[p.id]);if(on.includes(p))files[f]=await seal(await codeKey(codes[p.id]),mine(S,p.id));else gone.push(f)}
+    const ref=await gh('/git/ref/heads/main'),cm=await gh('/git/commits/'+ref.object.sha),tr=await gh('/git/trees/'+cm.tree.sha+'?recursive=1'),now=tr.tree.find(x=>x.path==='admin.txt')?.sha||'';
+    if(SHA&&now!==SHA)throw fail('Someone saved after you opened this. Copy a backup in Settings, then reload the page');
+    const tree=Object.entries(files).map(([path,content])=>({path,mode:'100644',type:'blob',content}));gone.filter(f=>tr.tree.some(x=>x.path===f)).forEach(path=>tree.push({path,mode:'100644',type:'blob',sha:null}));
+    const nt=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:cm.tree.sha,tree})}),nc=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:'Update schedule',tree:nt.sha,parents:[ref.object.sha]})});
+    await gh('/git/refs/heads/main',{method:'PATCH',body:JSON.stringify({sha:nc.sha})});
+    const full=await gh('/git/trees/'+nt.sha);SHA=full.tree.find(x=>x.path==='admin.txt').sha;BOX=next;say('Saved for the team at '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))}
+  catch(e){if(e.say)throw e;if(e.status===401||e.status===403){$('#td').showModal();throw fail('GitHub refused the key. Add a new one')}if(e.status===404)throw fail('This key cannot write to the schedule. Check its permission');if(e.status===422||e.status===409)throw fail('Someone saved at the same moment. Reload and try again');throw fail('Not saved. Check the internet and try again')}
+  finally{busy=false}}
+window.hostUse=async n=>n==='artifact'?{publish:h=>commit(h.replace(SHIM,'').replace(/<script id="host-shim">[\s\S]*?<\/script>/,''))}:n==='downloads'?{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}}:null;
+const links=()=>{const S=stateOf(BOX.html);$('#ll').innerHTML=S.team.filter(p=>p.on!==false).map(p=>`<div class="r"><b>${esc(p.nick||p.name)}</b>${BOX.codes[p.id]?`<button data-c="${esc(p.id)}">Copy link</button><button data-n="${esc(p.id)}">New link</button>`:'<span>Save once to create the link</span>'}</div>`).join('')};
+$('#lb').onclick=()=>{links();$('#ld').showModal()};$('#tb').onclick=()=>$('#td').showModal();
+$('#ll').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c,n=b.dataset.n;
+  if(c){try{await navigator.clipboard.writeText(rtaLink(c));b.textContent='Copied'}catch(x){const i=document.createElement('input');i.value=rtaLink(c);b.replaceWith(i);i.select()}}
+  if(n){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Old link stops. Press again';return}const old=BOX.codes[n],f=await fileOf(old);BOX.codes[n]=newCode(24);b.disabled=true;try{await commit(BOX.html,[f]);links()}catch(x){BOX.codes[n]=old;b.disabled=false;b.dataset.sure='';b.textContent=x.say||'Not changed. Try again'}}};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('#tf').onsubmit=e=>{e.preventDefault();$('#ts').click()};
+$('#ts').onclick=async()=>{const v=$('#tk').value.trim(),old=TOK;TOK=v;try{const r=await gh('');if(!r.permissions?.push)throw 0;localStorage.setItem('sched-admin-tok',await seal(KEY,{t:v}));$('#tk').value='';$('#te').textContent='';$('#td').close();say('GitHub key saved. You can save the schedule now')}catch(e){TOK=old;$('#te').textContent='This key cannot write to the schedule. Check the repository and the Contents permission.'}};
+}</script></body></html>
