@@ -1,5 +1,5 @@
 /* keeps the app itself on the phone so it opens without internet; schedule data is kept by the page */
-const C='app-v12',SHELL=['./','manifest.webmanifest','archivo.woff2','bangers.woff2','hero.webp','bg.webp','hq-180.png','hq-192.png','hq-512.png'];
+const C='app-v13',SHELL=['./','manifest.webmanifest','archivo.woff2','bangers.woff2','hero.webp','bg.webp','of-180.png','of-192.png','of-512.png'];
 const ROOT=new URL('./',self.location).href;
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('app-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
