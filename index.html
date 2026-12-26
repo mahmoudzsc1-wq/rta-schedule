@@ -268,7 +268,7 @@ function team(){const ds=seven(WK),td=cairo().day,by={D:[],N:[],X:[]};
 const SC={team,today,week,month,year};
 function draw(top){if(!S)return;const T=TAB==='team',o=$('.tb'),pos=o&&o.dataset.w0===WK?[o.scrollLeft,o.scrollTop]:null;rqBadge();app.className=T?'wide':TAB==='today'?'day1':'';app.innerHTML=T||TAB==='today'||TAB==='ask'?SC[TAB]():who()+(VP?SC[TAB]():`<h2>Choose an RTA</h2><p class="mut">Pick a name above to see one person's ${TAB}.</p>`);
   $('#tabs').hidden=false;document.querySelectorAll('#tabs button').forEach(b=>b.dataset.t===TAB?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(top)scrollTo(0,0);
-  if(T){const n=$('.tb'),x=$('.tb thead .td');if(pos)n.scrollTo(...pos);else if(x)n.scrollLeft+=x.getBoundingClientRect().left-$('.tb .rn').getBoundingClientRect().right-7}}
+  if(T){const n=$('.tb'),x=$('.tb thead .td');if(pos)n.scrollTo(...pos);else if(x)n.scrollLeft+=x.getBoundingClientRect().left-n.getBoundingClientRect().left-n.clientLeft-$('.tb .rn').offsetWidth-7}}
 /* ---------- requests: a swap in a published week, a shift or leave in a week that is not published yet ---------- */
 let AF={w:'',k:'leave',all:false,d:[],s:'',p:'',note:''},RQL=null,RQE='',RQB=false,RQM='',RQX='';
 const TPLS=()=>S.tpl?.length?S.tpl:['14:00-23:00','15:00-00:00','21:00-06:00','23:00-08:00'],LEAVE=[['OFF','OFF'],['AN','Annual leave'],['CL','Casual leave'],['SK','Sick leave'],['Exam Leave','Exam leave']];
