@@ -126,6 +126,10 @@ html:has(#app.in){background:#141414}.wall{position:fixed;inset:0;overflow:hidde
 .in .lkc label{display:block;margin:0 0 8px;font:400 25px/1.1 Bangers,Archivo,sans-serif;color:#fff}.in .lkc input{background:#fff;border:4px solid #ffcf1a;color:#141414;height:56px}.in .lkc p.er{color:#ffb3a8}.in .lkc button.pri{background:#ffcf1a;color:#141414;border-color:#ffcf1a;box-shadow:none}@media(max-width:520px){.in .lkc h1{font-size:62px;margin-left:-30px}.in .lkc h1 span{font-size:36px;margin-left:80px}.wall svg{width:1750px}}
 
 .day.day{grid-template-columns:98px minmax(0,1fr)}button.day.day{grid-template-columns:98px minmax(0,1fr) 22px}.day.day .d{font-size:21px}
+
+/* any day, from the same row of days as the admin page */
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:14px 0 4px}.days button{margin:0;width:auto;min-width:0;min-height:56px;padding:6px 2px;background:#fff;color:#141414;border:3px solid #141414;box-shadow:3px 3px 0 #141414;font:400 23px/1.05 Bangers,Archivo,sans-serif;display:grid;justify-items:center;align-content:center}.days small{font:600 14px/1.2 Archivo,sans-serif}.days .now{background:#ffcf1a}.days .on{background:#d81e2c;color:#fff}
+.dh{margin:18px 0 0}@media(max-width:699px){.days{gap:6px}.days button{font-size:19px;box-shadow:2px 2px 0 #141414}}
 </style></head><body><main id="app" tabindex="-1"><h1>Opening your schedule</h1></main>
 <dialog id="sh" aria-label="Request"></dialog><nav id="tabs" aria-label="Screens" hidden><div>
 <button data-t="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M3 14.500h18M9 5v14M15 5v14"/></svg>Schedule</button>
@@ -183,7 +187,7 @@ const addDays=(iso,n)=>{const t=new Date(iso+'T00:00:00Z');t.setUTCDate(t.getUTC
 
 const fmt=iso=>{const t=new Date(iso+'T00:00:00Z');return t.getUTCDate()+' '+t.toLocaleString('en',{month:'short',timeZone:'UTC'})};
 
-const L=id=>S.lobs.find(l=>l.id===id);
+const L=id=>S.lobs.find(l=>l.id===id)||{west:{id:'west',name:'West',w:5},support:{id:'support',name:'Support',w:1},reports:{id:'reports',name:'Reports',w:1}}[id];
 
 const load=ids=>(ids||[]).reduce((a,id)=>a+ +(L(id)?.w||0),0);
 
@@ -241,12 +245,12 @@ const faceS=(p,mood='on')=>{const[h,s,c,t,bd]=lookOf(p),K='#141414',P=(d,f,w=8)=
   const desk=pc?`<g stroke="${K}" stroke-width="7" stroke-linejoin="round"><path d="M182 118L186 166H222L216 116Z" fill="#8d939e"/><path d="M112 4L276-14V128L112 118Z" fill="#fff"/><path d="M126 18L262 3V114L126 106Z" fill="#12205c" stroke-width="5"/></g>${mood==='on'?'<path d="M142 98V78L156 77V98.500ZM166 99V62L180 61V100ZM190 101V72L204 71V102ZM214 103V50L228 49V104Z" fill="#3aa0ff"/><path class="ln" d="M136 66L158 48L180 56L204 34L226 40L254 18" fill="none" stroke="#ffcf1a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>':''}<path d="M-150 164H290V200H-150Z" fill="#b8733f" stroke="${K}" stroke-width="7"/><path d="M6 152H96L104 168H-2Z" fill="#fff" stroke="${K}" stroke-width="6" stroke-linejoin="round"/><g class="hd" fill="${s}" stroke="${K}" stroke-width="6"><circle cx="26" cy="152" r="13"/><circle cx="74" cy="152" r="13"/></g>`:'';
   return`<svg class="fc" viewBox="${pc?'-138 -136 420 326':'-140 -136 280 326'}" aria-hidden="true" focusable="false"><g class="bob">${o}</g>${desk}${mood==='off'?'<g class="zz" fill="#141414" font-family="Bangers,sans-serif"><text x="78" y="-50" font-size="44">Z</text><text x="100" y="-84" font-size="32">Z</text></g>':''}</svg>`};
 
-const $=s=>document.querySelector(s),app=$('#app');let S=null,ME=null,MP='',VP='',TAB='team',WK='',YM='',DAY='',CH={days:[],weeks:[]},NET='',ASK=null;
+const $=s=>document.querySelector(s),app=$('#app');let S=null,ME=null,MP='',VP='',TAB='team',WK='',YM='',DAY='',DD='',CH={days:[],weeks:[]},NET='',ASK=null;
 /* phones open the list again when it gets the focus back, so only a mouse and keyboard keep it */
 const FINE=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
 const store={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const dow=iso=>(new Date(iso+'T00:00:00Z').getUTCDay()+6)%7,time=c=>s12(effS(c)),cls=c=>kOf(c)||'no';
-const card=(iso,p,c)=>{const w=isWork(c.s),h=w&&hrsAt(iso,p.id),st=w?live(iso,c):'',k=!w?'':st==='Finished'?'done':st.startsWith('Starts')?'wait':'live';return`<li class="pn ${cls(c)} ${k}" data-tc="${esc(p.id)}|${iso}"><button class="pm" data-see="${esc(p.id)}"><span class="cap">${esc(p.name)}</span>${st?`<span class="tg">${st.replace('On shift, ends in ','').replace(/^(\d.*)$/,'$1 left')}</span>`:''}<span class="pic">${faceS(p,w?(k==='wait'?'wait':'on'):c.s==='OFF'?'off':'away')}</span><span class="inf"><b>${esc(w?time(c):main(c))}</b>${w?`<span>${esc(lobNames(c.l)||'No LOBs')}</span>${h.ot?`<span>+${num(h.ot)}h OT</span>`:''}${h.rd?'<span>RDOT</span>':''}`:''}</span></button></li>`};
+const card=(iso,p,c)=>{const w=isWork(c.s),h=w&&hrsAt(iso,p.id),nd=cairo().day,sl=w&&(iso===nd||iso===addDays(nd,-1))?live(iso,c):'',st=iso!==nd&&sl==='Finished'?'':sl,k=!w?'':st==='Finished'?'done':st.startsWith('Starts')?'wait':'live';return`<li class="pn ${cls(c)} ${k}" data-tc="${esc(p.id)}|${iso}"><button class="pm" data-see="${esc(p.id)}"><span class="cap">${esc(p.name)}</span>${st?`<span class="tg">${st.replace('On shift, ends in ','').replace(/^(\d.*)$/,'$1 left')}</span>`:''}<span class="pic">${faceS(p,w?(k==='wait'?'wait':'on'):c.s==='OFF'?'off':'away')}</span><span class="inf"><b>${esc(w?time(c):main(c))}</b>${w?`<span>${esc(lobNames(c.l)||'No LOBs')}</span>${h.ot?`<span>+${num(h.ot)}h OT</span>`:''}${h.rd?'<span>RDOT</span>':''}`:''}</span></button></li>`};
 const e12=()=>h12(S.eS||'14:00-23:00'),l12=()=>h12(S.lS||'15:00-00:00'),KEYS=()=>({a:e12()+' start',b:l12()+' start',n:'Night',off:'OFF',an:'Annual',cl:'Casual',sk:'Sick',ol:'Other leave'});
 const main=c=>!c?'Not published':isWork(c.s)?time(c):c.s==='OFF'?'OFF':LVN[c.s]||c.s;
 const extra=(iso,c)=>{if(!c||!isWork(c.s))return'';const h=hrsAt(iso,VP);return[lobNames(c.l),h.ot?num(h.ot)+'h OT':'',h.rd?'RDOT, cancelled OFF':''].filter(Boolean).join('. ')};
@@ -257,12 +261,12 @@ const spanM=c=>{const[a,e]=effS(c).split('-').map(x=>{const[h,m]=x.split(':');re
 const dur=m=>{const h=Math.floor(m/60),x=m%60;return[h?h+'h':'',x?x+'m':''].filter(Boolean).join(' ')||'a minute'};
 /* today only, every RTA: who is still on from last night, then Day, Night, and off */
 const live=(iso,c)=>{const[a,e]=spanM(c),n=nowMin()+(iso===cairo().day?0:1440);return n<a?`Starts in ${dur(a-n)}`:n<e?`On shift, ends in ${dur(e-n)}`:'Finished'};
-function today(){const td=cairo().day,y=addDays(td,-1),n=nowMin(),g={L:[],D:[],N:[],X:[]};
-  S.team.forEach(p=>{const l=at(y,p.id),c=at(td,p.id);if(l&&isWork(l.s)&&spanM(l)[1]-1440>n)g.L.push([y,p,l]);if(c)g[isWork(c.s)?blockOf(c.s):'X'].push([td,p,c])});
+function today(){const now=cairo().day,td=DD||now,isT=td===now,w0=monOf(td),y=addDays(td,-1),n=nowMin(),g={L:[],D:[],N:[],X:[]};
+  S.team.forEach(p=>{const l=at(y,p.id),c=at(td,p.id);if(isT&&l&&isWork(l.s)&&spanM(l)[1]-1440>n)g.L.push([y,p,l]);if(c)g[isWork(c.s)?blockOf(c.s):'X'].push([td,p,c])});
   for(const k of'LDN')g[k].sort((a,b)=>spanM(a[2])[0]-spanM(b[2])[0]);
   const sec=(k,t)=>g[k].length?`<section class="gr"><h2>${t}<span>${g[k].length}</span></h2><ul class="pns">${g[k].map(x=>card(...x)).join('')}</ul></section>`:'',any=g.D.length+g.N.length+g.X.length;
   let nx='';if(!any)for(let i=1;i<60&&!nx;i++){const d=addDays(td,i);if(S.team.some(p=>at(d,p.id)))nx=d}
-  return`<h1>Today</h1><p class="mut">${esc(FULL[dow(td)])} ${esc(fmt(td))}, Cairo time</p>${sec('L','On now, from last night')}${any?`<div class="gs">${sec('D','Morning shift')}${sec('N','Night shift')}${sec('X','Off and leave')}</div>`:`<div class="box"><p><b>No schedule was added for today</b></p>${nx?`<p>The next published day is ${esc(FULL[dow(nx)])} ${esc(fmt(nx))}.</p><button data-go="${monOf(nx)}">Open that week</button>`:''}</div>`}${install()}${foot()}`}
+  return nav('Week '+weekNo(w0),`${esc(fmt(w0))} to ${esc(fmt(addDays(w0,6)))} ${addDays(w0,6).slice(0,4)}`,'dw')+`<div class="days">${seven(w0).map(d=>`<button data-dd="${d}" class="${d===td?'on':''}${d===now?' now':''}" aria-pressed="${d===td}" aria-label="${esc(FULL[dow(d)]+' '+fmt(d)+(d===now?', today':''))}">${FULL[dow(d)].slice(0,3)}<small>${+d.slice(8)}</small></button>`).join('')}</div><h2 class="dh">${isT?'Today, ':''}${esc(FULL[dow(td)])} ${esc(fmt(td))}</h2>${sec('L','On now, from last night')}${any?`<div class="gs">${sec('D','Morning shift')}${sec('N','Night shift')}${sec('X','Off and leave')}</div>`:`<div class="box"><p><b>No schedule was added for ${isT?'today':'this day'}</b></p>${nx?`<p>The next published day is ${esc(FULL[dow(nx)])} ${esc(fmt(nx))}.</p><button data-go="${monOf(nx)}">Open that week</button>`:''}</div>`}${back(!isT,'Go to today')}${install()}${foot()}`}
 const nameOf=id=>S.team.find(p=>p.id===id)?.name||'';
 const who=()=>`<div class="who">${VP&&S.team.find(p=>p.id===VP)?`<span class="fw">${faceS(S.team.find(p=>p.id===VP),"plain")}</span>`:""}<label><select id="vp" aria-label="Show the schedule of">${VP?'':'<option value="" selected>Choose an RTA</option>'}${S.team.map(p=>`<option value="${esc(p.id)}"${p.id===VP?' selected':''}>${esc(p.name)}${p.id===MP?' (me)':''}</option>`).join('')}</select></label>${!VP||VP===MP?'':MP?'<button data-mine>Back to me</button>':'<button data-iam="1">This is me</button>'}</div>`;
 const news=()=>!MP||VP!==MP?'':CH.days.length||CH.weeks.length?`<div class="box" role="status">${CH.days.length?`<p><b>Your schedule changed</b></p><p>${CH.days.map(d=>esc(FULL[dow(d)].slice(0,3)+' '+fmt(d))).join(', ')}</p>`:''}${CH.weeks.length?`<p><b>New ${CH.weeks.length>1?'weeks':'week'} added</b></p><p>${CH.weeks.map(w=>'Week '+weekNo(w)).join(', ')}</p>`:''}<button data-ok>OK, I saw it</button></div>`:'';
@@ -385,10 +389,10 @@ const shiftM=n=>{const d=new Date(Date.UTC(+YM.slice(0,4),+YM.slice(5)-1+n,1));Y
 const move=(k,n)=>{k==='w'?WK=addDays(WK,7*n):shiftM(k==='m'?n:12*n);draw()};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if('snd' in d){const k=Object.keys(SND.n);SND.set(k[(k.indexOf(SND.v)+1)%3]);b.textContent='Click sound: '+SND.n[SND.v];return}if('inst' in d){const a=ASK;ASK=null;a?.prompt();await a?.userChoice;S?draw():$('#inst').innerHTML=install();return}if(!S)return;
-  if(d.iam){iam(VP);return}if('me' in d){MP='';store.del('iam');store.del('seen');CH={days:[],weeks:[]};draw();return}if('mine' in d){VP=MP;draw();return}if(d.go){WK=d.go;TAB='team';draw(true);return}if(d.see){if(TAB==='today')WK=monOf(cairo().day);VP=d.see;TAB='week';draw(true);return}
-  if(d.day||b.closest('#sh'))return;if(d.t){if(d.t===TAB)return;TAB=d.t;draw(true)}else if(d.w)move('w',+d.w);else if(d.m)move('m',+d.m);else if(d.y)move('y',+d.y);
+  if(d.iam){iam(VP);return}if('me' in d){MP='';store.del('iam');store.del('seen');CH={days:[],weeks:[]};draw();return}if('mine' in d){VP=MP;draw();return}if(d.go){WK=d.go;TAB='team';draw(true);return}if(d.see){if(TAB==='today')WK=monOf(DD||cairo().day);VP=d.see;TAB='week';draw(true);return}
+  if(d.day||b.closest('#sh'))return;if(d.t){if(d.t===TAB&&!(d.t==='today'&&DD))return;TAB=d.t;DD='';draw(true)}else if(d.w)move('w',+d.w);else if(d.m)move('m',+d.m);else if(d.y)move('y',+d.y);
   else if(d.d){DAY=d.d;draw();$(`[data-d="${d.d}"]`)?.focus()}else if(d.mo){YM=YM.slice(0,5)+String(+d.mo+1).padStart(2,'0');DAY='';TAB='month';draw(true)}
-  else if('now' in d){const td=cairo().day;WK=monOf(td);YM=td.slice(0,7);draw(true)}else if('ok' in d){store.set('seen',mineOf());CH={days:[],weeks:[]};draw()}
+  else if(d.dd||d.dw){DD=d.dd||addDays(DD||cairo().day,7*d.dw);if(DD===cairo().day)DD='';draw();$(d.dd?`[data-dd="${d.dd}"]`:`[data-dw="${d.dw}"]`)?.focus({preventScroll:true})}else if('now' in d){DD='';const td=cairo().day;WK=monOf(td);YM=td.slice(0,7);draw(true)}else if('ok' in d){store.set('seen',mineOf());CH={days:[],weeks:[]};draw()}
   else if('ref' in d){b.textContent='Checking';await refresh();const r=$('[data-ref]');if(r)r.textContent=NET==='off'?'No connection':'Up to date'}
   else if('out' in d){if(!d.sure){d.sure=1;b.textContent='You will need the password again. Press to sign out';return}wipe();signin()}});
 document.addEventListener('change',e=>{if(e.target.id==='vp'){VP=e.target.value;e.target.blur();draw();if(FINE())$('#vp').focus({preventScroll:true})}});

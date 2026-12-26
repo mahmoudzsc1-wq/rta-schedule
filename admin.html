@@ -85,7 +85,7 @@ const rqBody=async(q,r)=>{const{n,...x}=r;return seal(await rawKey(q.k),x)};
 const rqAdd=async(q,r)=>({...r,n:(await rqCall(q,'',{method:'POST',body:JSON.stringify({title:'Request',body:await rqBody(q,r)})})).number});
 const rqSet=async(q,r)=>{await rqCall(q,'/'+r.n,{method:'PATCH',body:JSON.stringify({body:await rqBody(q,r),state:r.st==='new'?'open':'closed'})});return r};
 
-const $=s=>document.querySelector(s),API='https://api.github.com/repos/'+REPO,SHIM='<script id="host-shim">window.claude={use:n=>parent.hostUse(n)};window.RTA_LINK=id=>parent.rtaLink(id)<\/script>';
+const $=s=>document.querySelector(s),API='https://api.github.com/repos/'+REPO,SHIM='<script id="host-shim">window.claude={use:n=>parent.hostUse(n)};window.RTA_LINK=id=>parent.rtaLink(id);window.PAST_WEEKS=()=>parent.pastWeeks()<\/script>';
 let RAW='',ME='',BOX=null,SHA='',TOK='',wantTok=null;
 const say=m=>$('#ms').textContent=m,esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const gh=async(p,o={})=>{const r=await fetch(API+p,{...o,cache:'no-store',headers:{Accept:'application/vnd.github+json',...(TOK?{Authorization:'Bearer '+TOK}:{}),...(o.body?{'Content-Type':'application/json'}:{})}});if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}return r.json()};
@@ -110,6 +110,7 @@ const VER=h=>+(h.match(/name="tool-v" content="(\d+)"/)?.[1]||0),ST=/(<script ty
 let TT='',tn=0;
 async function news(){if(!TT||!BOX||document.hidden||Date.now()-tn<3e5)return;tn=Date.now();try{const r=await fetch('tool.txt?t='+Date.now(),{cache:'no-store'});if(r.ok&&(await r.text())!==TT){say('A new version is ready. Save your changes, then press Update');$('#up').hidden=false}}catch(e){}}
 document.addEventListener('visibilitychange',news);setInterval(news,6e4);
+window.pastWeeks=async()=>{const r=await fetch('past.txt?t='+Date.now(),{cache:'no-store'});return r.ok?open_(await rawKey(await teamRaw(BOX.team)),(await r.text()).trim()):null};
 async function upgrade(){try{const r=await fetch('tool.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const x=await r.text();TT=x;const{html}=await open_(await rawKey(await teamRaw(BOX.team)),x);if(VER(html)<=VER(BOX.html))return;const s=BOX.html.match(ST);if(s)BOX.html=html.replace(ST,(m,a,b,c)=>a+s[2]+c)}catch(e){}}
 const show=()=>{$('#fr').srcdoc=BOX.html.replace(/<head>/,'<head>'+SHIM)};
 const APP=location.origin+location.pathname.replace(/[^/]*$/,'');window.rtaLink=()=>APP;$('#al').textContent=APP;$('#ac').onclick=e=>put(APP,e.target);
