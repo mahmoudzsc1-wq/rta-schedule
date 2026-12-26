@@ -151,7 +151,7 @@ const open_=async(k,s)=>{const u=unb64(s),z=await crypto.subtle.decrypt({name:'A
 const stateOf=html=>JSON.parse(html.match(/<script type="application\/json" id="state">([\s\S]*?)<\/script>/)[1]);
 /* what the team app receives: names, shifts, LOBs, OT and leave. No preferences, requests, rules or history */
 function teamView(S){const on=S.team.filter(p=>p.on!==false),weeks={};for(const w in S.weeks){const W={};for(const p of on){const r=S.weeks[w][p.id];if(!r||!Object.keys(r).length)continue;const m=W[p.id]={};for(const d in r){const c=r[d],o={s:c.s};if(c.l)o.l=c.l;if(c.ot)o.ot=c.ot;if(c.od)o.od=true;m[d]=o}}if(Object.keys(W).length)weeks[w]=W}
-  return{savedAt:S.savedAt,tpl:S.tpl,team:on.map(p=>({id:p.id,name:(p.nick||p.name).trim(),...(Array.isArray(p.look)?{look:p.look}:{})})),lobs:S.lobs.map(l=>({id:l.id,name:l.name,w:l.w,grp:l.grp,heavy:l.heavy})),weeks,stdH:S.stdH??9,nightFrom:S.nightFrom??22,nightTo:S.nightTo??8}}
+  return{savedAt:S.savedAt,tpl:S.tpl,nightAt:S.nightAt,eS:S.eS,lS:S.lS,team:on.map(p=>({id:p.id,name:(p.nick||p.name).trim(),...(Array.isArray(p.look)?{look:p.look}:{})})),lobs:S.lobs.map(l=>({id:l.id,name:l.name,w:l.w,grp:l.grp,heavy:l.heavy})),weeks,stdH:S.stdH??9,nightFrom:S.nightFrom??22,nightTo:S.nightTo??8}}
 /* requests from the team: each one is an issue in the repository, locked with its own key. Only issues opened with the requests key count */
 const rqCall=async(q,p='',o={})=>{const r=await fetch('https://api.github.com/repos/'+REPO+'/issues'+p,{...o,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+q.t,...(o.body?{'Content-Type':'application/json'}:{})}});if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}return r.json()};
 const rqList=async q=>{const k=await rawKey(q.k),a=await rqCall(q,'?state=all&per_page=100&sort=created&direction=desc&t='+Date.now()),m=new Map();for(const i of a){if(i.pull_request||i.title!=='Request'||i.author_association!=='OWNER')continue;try{const x=await open_(k,i.body);m.set(x.id,{...x,n:i.number})}catch(e){}}return[...m.values()].sort((x,y)=>y.at-x.at)};
@@ -162,7 +162,7 @@ const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 
 const isWork=s=>/^\d\d:\d\d-/.test(s||'');
 
-const blockOf=s=>{const h=+s.slice(0,2);return(h>=19||h<6)?'N':'D'};
+const blockOf=s=>{const h=+s.slice(0,2);return(h>=(S?.nightAt??19)||h<6)?'N':'D'};
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -196,7 +196,7 @@ const effS=c=>{if(!c||!isWork(c.s))return c?.s;if(!c.ot)return c.s;const[a,e]=sp
 function hrs(c){if(!c||!isWork(c.s))return null;const[a,e]=span(c),t=e-a,nf=S.nightFrom,nt=S.nightTo+24;let n=0;
   for(const k of[-24,0,24])n+=Math.max(0,Math.min(e,nt+k)-Math.max(a,nf+k));
   const ot=Math.min(t,Math.max((c.ot?.b||0)+(c.ot?.a||0),t-S.stdH,0));return{t,ot,n}}
-const startK=s=>!isWork(s)?'':blockOf(s)==='N'?'n':+s.slice(0,2)<15?'a':'b';
+const startK=s=>!isWork(s)?'':blockOf(s)==='N'?'n':s.slice(0,5)<(S?.lS||'15:00').slice(0,5)?'a':'b',h12=s=>{const h=+s.slice(0,2),m=s.slice(3,5);return(h%12||12)+(m==='00'?'':':'+m)+(h<12?' AM':' PM')};
 /* ---------- RDOT: fewer than two OFF days in a Monday to Sunday week means an OFF was cancelled. Each cancelled OFF is 9 hours of RDOT, never OT ---------- */
 function rdFrom(row){const c=[0,1,2,3,4,5,6].map(d=>row?.[d]);if(c.some(x=>!x||!x.s))return[];
   const w=[0,1,2,3,4,5,6].filter(d=>isWork(c[d].s)),f=c.findIndex(x=>x.s==='OFF'),miss=2-c.filter(x=>x.s==='OFF').length;if(miss<=0||!w.length)return[];
@@ -240,7 +240,7 @@ const FINE=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
 const store={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const dow=iso=>(new Date(iso+'T00:00:00Z').getUTCDay()+6)%7,time=c=>effS(c).replace('-','–'),cls=c=>kOf(c)||'no';
 const card=(iso,p,c)=>{const w=isWork(c.s),h=w&&hrsAt(iso,p.id),st=w?live(iso,c):'',k=!w?'':st==='Finished'?'done':st.startsWith('Starts')?'wait':'live';return`<li class="pn ${cls(c)} ${k}" data-tc="${esc(p.id)}|${iso}"><button class="pm" data-see="${esc(p.id)}"><span class="cap">${esc(p.name)}</span>${st?`<span class="tg">${st.replace('On shift, ends in ','').replace(/^(\d.*)$/,'$1 left')}</span>`:''}<span class="pic">${faceS(p,w?(k==='wait'?'wait':'on'):c.s==='OFF'?'off':'away')}</span><span class="inf"><b>${esc(w?time(c):main(c))}</b>${w?`<span>${esc(lobNames(c.l)||'No LOBs')}</span>${h.ot?`<span>+${num(h.ot)}h OT</span>`:''}${h.rd?'<span>RDOT</span>':''}`:''}</span></button></li>`};
-const KEYS={a:'2 PM start',b:'3 PM start',n:'Night',off:'OFF',an:'Annual',cl:'Casual',sk:'Sick',ol:'Other leave'};
+const e12=()=>h12(S.eS||'14:00-23:00'),l12=()=>h12(S.lS||'15:00-00:00'),KEYS=()=>({a:e12()+' start',b:l12()+' start',n:'Night',off:'OFF',an:'Annual',cl:'Casual',sk:'Sick',ol:'Other leave'});
 const main=c=>!c?'Not published':isWork(c.s)?time(c):c.s==='OFF'?'OFF':LVN[c.s]||c.s;
 const extra=(iso,c)=>{if(!c||!isWork(c.s))return'';const h=hrsAt(iso,VP);return[lobNames(c.l),h.ot?num(h.ot)+'h OT':'',h.rd?'RDOT, cancelled OFF':''].filter(Boolean).join('. ')};
 const row=iso=>{const c=at(iso,VP),td=cairo().day,can=S.rq&&iso>=td,w=can?rqOn(iso):[],T=can?'button':'div';return`<li><${T} class="day ${cls(c)}${iso===td?' td':''}"${can?` type="button" data-day="${iso}"`:''}><span class="d">${iso===td?'Today':iso===addDays(td,1)?'Tomorrow':FULL[dow(iso)].slice(0,3)}<span>${esc(fmt(iso))}</span></span><span><strong>${esc(main(c))}${MP&&VP===MP&&CH.days.includes(iso)?'<span class="tag">Changed</span>':''}</strong>${extra(iso,c)?`<span class="l">${esc(extra(iso,c))}</span>`:''}${w.map(r=>`<span class="wt">${esc(rqWhat(r))}, waiting</span>`).join('')}</span>${can?'<span class="go" aria-hidden="true">\u203a</span>':''}</${T}></li>`};
@@ -259,25 +259,25 @@ function today(){const td=cairo().day,y=addDays(td,-1),n=nowMin(),g={L:[],D:[],N
 const nameOf=id=>S.team.find(p=>p.id===id)?.name||'';
 const who=()=>`<div class="who">${VP&&S.team.find(p=>p.id===VP)?`<span class="fw">${faceS(S.team.find(p=>p.id===VP),"plain")}</span>`:""}<label><select id="vp" aria-label="Show the schedule of">${VP?'':'<option value="" selected>Choose an RTA</option>'}${S.team.map(p=>`<option value="${esc(p.id)}"${p.id===VP?' selected':''}>${esc(p.name)}${p.id===MP?' (me)':''}</option>`).join('')}</select></label>${!VP||VP===MP?'':MP?'<button data-mine>Back to me</button>':'<button data-iam="1">This is me</button>'}</div>`;
 const news=()=>!MP||VP!==MP?'':CH.days.length||CH.weeks.length?`<div class="box" role="status">${CH.days.length?`<p><b>Your schedule changed</b></p><p>${CH.days.map(d=>esc(FULL[dow(d)].slice(0,3)+' '+fmt(d))).join(', ')}</p>`:''}${CH.weeks.length?`<p><b>New ${CH.weeks.length>1?'weeks':'week'} added</b></p><p>${CH.weeks.map(w=>'Week '+weekNo(w)).join(', ')}</p>`:''}<button data-ok>OK, I saw it</button></div>`:'';
-const foot=()=>`<div class="ft"><span>${NET==='off'?'No internet. Showing the last copy, from ':'Schedule saved '}${new Date(S.savedAt).toLocaleString('en-GB',{timeZone:'Africa/Cairo',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span><button class="txt" data-ref>Check for updates</button>${MP?`<button class="txt" data-me>I am not ${esc(nameOf(MP))}</button>`:''}<button class="txt" data-out>Sign out</button></div>`;
+const foot=()=>`<div class="ft"><span>${NET==='off'?'No internet. Showing the last copy, from ':'Schedule saved '}${new Date(S.savedAt).toLocaleString('en-GB',{timeZone:'Africa/Cairo',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span><button class="txt" data-ref>Check for updates</button><button class="txt" data-snd>Click sound: ${SND.n[SND.v]}</button>${MP?`<button class="txt" data-me>I am not ${esc(nameOf(MP))}</button>`:''}<button class="txt" data-out>Sign out</button></div>`;
 const nav=(t,sub,k)=>`<div class="nav"><button data-${k}="-1" aria-label="Previous">‹</button><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><button data-${k}="1" aria-label="Next">›</button></div>`;
 const sums=r=>`<div class="sum">${[['Shifts',r.d],['Hours',num(r.t)],['Night hours',num(r.n)],['OT hours',num(r.ot)],['RDOT hours',num(r.rd)],['Leave days',r.lv]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
 const back=(show,t)=>show?`<button data-now style="width:100%;margin-top:12px">${t}</button>`:'';
 const seven=w=>[0,1,2,3,4,5,6].map(i=>addDays(w,i));
-function week(){const ds=seven(WK);return news()+(S.rq&&addDays(WK,6)>=cairo().day?`<p class="hint">Press a day to ask for a swap, another shift, or leave.</p>`:'')+nav('Week '+weekNo(WK),`${esc(fmt(WK))} to ${esc(fmt(ds[6]))} ${ds[6].slice(0,4)}`,'w')+`<ul>${ds.map(row).join('')}</ul>${sums(total(VP,ds))}${back(WK!==monOf(cairo().day),'Go to this week')}${foot()}`}
-const leg=()=>`<div class="leg">${Object.entries(KEYS).map(([k,v])=>`<span><i class="${k}"></i>${v}</span>`).join('')}</div>`;
+function week(){const ds=seven(WK);return news()+nav('Week '+weekNo(WK),`${esc(fmt(WK))} to ${esc(fmt(ds[6]))} ${ds[6].slice(0,4)}`,'w')+`<ul>${ds.map(row).join('')}</ul>${sums(total(VP,ds))}${back(WK!==monOf(cairo().day),'Go to this week')}${foot()}`}
+const leg=()=>`<div class="leg">${Object.entries(KEYS()).map(([k,v])=>`<span><i class="${k}"></i>${v}</span>`).join('')}</div>`;
 function month(){const y=+YM.slice(0,4),m=+YM.slice(5)-1,ds=daysOf(y,m),td=cairo().day;if(!ds.includes(DAY))DAY=ds.includes(td)?td:'';
   return nav(MN[m]+' '+y,'','m')+`<div class="cal">${FULL.map(d=>`<span aria-hidden="true">${d.slice(0,2)}</span>`).join('')}${ds.map((iso,i)=>{const c=at(iso,VP);return`<button data-d="${iso}" class="${cls(c)}${iso===td?' td':''}"${i?'':` style="grid-column-start:${dow(iso)+1}"`} aria-pressed="${iso===DAY}" aria-label="${esc(FULL[dow(iso)]+' '+fmt(iso)+', '+main(c))}">${+iso.slice(8)}<small>${!c?'':isWork(c.s)?effS(c).slice(0,5):esc(c.s)}</small></button>`}).join('')}</div>${leg()}${DAY?`<ul>${row(DAY)}</ul>`:''}${sums(total(VP,ds))}${back(YM!==td.slice(0,7),'Go to this month')}`}
 function year(){const y=+YM.slice(0,4),td=cairo().day;return nav(y,'','y')+`<div class="yr">${MN.map((n,m)=>{const ds=daysOf(y,m);return`<button data-mo="${m}" class="${ds.some(d=>at(d,VP))?'':'pl'}" aria-label="Open ${n} ${y}">${n.slice(0,3)}<span>${'<i class="z"></i>'.repeat(dow(ds[0]))}${ds.map(d=>`<i class="${kOf(at(d,VP))}"></i>`).join('')}</span></button>`}).join('')}</div>${leg()}${sums(total(VP,MN.flatMap((_,m)=>daysOf(y,m))))}${back(YM.slice(0,4)!==td.slice(0,4),'Go to this year')}`}
 /* everyone, one week, laid out like the admin page: shift time, RTA and LOBs */
-const dayTop=d=>{const w=S.team.map(p=>at(d,p.id)).filter(c=>c&&isWork(c.s)),D=w.filter(c=>blockOf(c.s)==='D'),two=D.filter(c=>startK(c.s)==='a').length;return w.length?`<br>Morning ${D.length}, Night ${w.length-D.length}<br><i class="a"></i>${two} at 2 PM<br><i class="b"></i>${D.length-two} at 3 PM`:''};
+const dayTop=d=>{const w=S.team.map(p=>at(d,p.id)).filter(c=>c&&isWork(c.s)),D=w.filter(c=>blockOf(c.s)==='D'),two=D.filter(c=>startK(c.s)==='a').length;return w.length?`<br>Morning ${D.length}, Night ${w.length-D.length}<br><i class="a"></i>${two} at ${e12()}<br><i class="b"></i>${D.length-two} at ${l12()}`:''};
 const cellT=(c,d,p)=>{if(!c)return'<strong>\u2013</strong>';if(!isWork(c.s))return`<strong>${esc(c.s)}</strong>${LVN[c.s]?`<small>${esc(LVN[c.s])}</small>`:''}`;const h=hrsAt(d,p.id);return`<strong>${esc(time(c))}</strong><div class="lb">${groups(c.l).map(g=>`<span class="${g.h?'h':''}">${esc(g.n)}</span>`).join('')}${h.ot?`<span class="x">+${num(h.ot)}h OT</span>`:''}${h.rd?'<span class="x">RDOT</span>':''}</div>`};
 const has=w=>S.team.some(p=>Object.keys(S.weeks[w]?.[p.id]||{}).length);
 function team(){const ds=seven(WK),td=cairo().day,by={D:[],N:[],X:[]};
   S.team.forEach(p=>{let D=0,N=0;ds.forEach(d=>{const c=at(d,p.id);if(c&&isWork(c.s))blockOf(c.s)==='D'?D++:N++});by[D||N?(D>=N?'D':'N'):'X'].push(p)});
   return nav('Week '+weekNo(WK),`${esc(fmt(WK))} to ${esc(fmt(ds[6]))} ${ds[6].slice(0,4)}`,'w')+`<div class="tb" data-w0="${WK}" tabindex="0" role="region" aria-label="Full schedule"><table><colgroup><col class="nm"></colgroup><thead><tr><th class="rn" scope="col">RTA</th>${ds.map(d=>`<th scope="col" class="${d===td?'td':''}"><div><b>${FULL[dow(d)].slice(0,3)}</b> ${esc(fmt(d))}${dayTop(d)}</div></th>`).join('')}</tr></thead><tbody>${[['D','Morning crew'],['N','Night crew'],['X',has(WK)?'Off or on leave all week':'Not published yet']].map(([k,n])=>by[k].length?`<tr class="sec"><td colspan="8"><span>${n}, ${by[k].length} ${by[k].length===1?'person':'people'}</span></td></tr>`+by[k].map(p=>`<tr><th class="rn" scope="row"><button data-see="${esc(p.id)}">${esc(p.name)}</button></th>${ds.map(d=>{const c=at(d,p.id);return`<td class="c ${cls(c)}" data-c="${esc(p.id)}|${d}">${cellT(c,d,p)}</td>`}).join('')}</tr>`).join(''):'').join('')}</tbody></table><div class="un">${back(WK!==monOf(td),'Go to this week')}${install()}${foot()}</div></div>`}
 const SC={team,today,week,month,year};
-function draw(top){if(!S)return;const T=TAB==='team',o=$('.tb'),pos=o&&o.dataset.w0===WK?[o.scrollLeft,o.scrollTop]:null;rqBadge();app.className=T?'wide':TAB==='today'?'day1':'';app.innerHTML=T||TAB==='today'||TAB==='ask'?SC[TAB]():who()+(VP?SC[TAB]():`<h2>Choose an RTA</h2><p class="mut">Pick a name above to see one person's ${TAB}.</p>`);
+function draw(top){if(!S)return;const T=TAB==='team',o=$('.tb'),pos=o&&o.dataset.w0===WK?[o.scrollLeft,o.scrollTop]:null;rqBadge();app.className=T?'wide':TAB==='today'?'day1':'';app.innerHTML=T||TAB==='today'||TAB==='ask'?SC[TAB]():who()+(VP?SC[TAB]():`<h2>Choose an RTA</h2>`);
   $('#tabs').hidden=false;document.querySelectorAll('#tabs button').forEach(b=>b.dataset.t===TAB?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(top)scrollTo(0,0);
   if(T){const n=$('.tb'),x=$('.tb thead .td');if(pos)n.scrollTo(...pos);else if(x)n.scrollLeft+=x.getBoundingClientRect().left-n.getBoundingClientRect().left-n.clientLeft-$('.tb .rn').offsetWidth-7}}
 /* ---------- requests: press a day and ask for a swap, another shift, or OFF and leave ---------- */
@@ -296,9 +296,9 @@ const mineL=()=>{const m=(RQL||[]).filter(r=>r.by===MP);return`<h2>My requests</
 const seenAll=()=>{const s=seenRq();(RQL||[]).forEach(r=>{if(r.by===MP&&(r.st==='ok'||r.st==='no'))s[r.id]=r.st});store.set('rqs',s);setTimeout(rqBadge)};
 const pickMe=()=>`<div class="who" style="margin:12px 0 0"><label><select id="rqme" aria-label="Your name"><option value="">Choose your name</option>${S.team.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label></div>`;
 function ask(){const h='<h1>Requests</h1>';if(!S.rq)return h+'<div class="box"><p><b>Requests are not open yet</b></p><p>Your manager has to turn them on first.</p></div>'+foot();
-  if(!MP)return h+`<div class="box"><p><b>Who are you?</b></p><p>Choose your name once on this phone.</p>${pickMe()}</div>`+foot();
+  if(!MP)return h+`<div class="box"><p><b>Who are you?</b></p>${pickMe()}</div>`+foot();
   if(VP!==MP)VP=MP;const ds=seven(WK),t0=monOf(cairo().day);if(WK<t0){WK=t0;return ask()}seenAll();
-  return h+`<p class="mut">Press a day to ask for a swap, another shift, or leave.</p><div style="height:18px"></div>`+nav('Week '+weekNo(WK),`${esc(fmt(WK))} to ${esc(fmt(ds[6]))} ${ds[6].slice(0,4)}`,'w')+`<ul>${ds.map(row).join('')}</ul>${mineL()}${foot()}`}
+  return h+`<div style="height:18px"></div>`+nav('Week '+weekNo(WK),`${esc(fmt(WK))} to ${esc(fmt(ds[6]))} ${ds[6].slice(0,4)}`,'w')+`<ul>${ds.map(row).join('')}</ul>${mineL()}${foot()}`}
 SC.ask=ask;
 /* the sheet for one day */
 const sh=$('#sh'),chip=(on,a,l,x='')=>`<button type="button" class="ch${on?' on':''}" aria-pressed="${on}" ${a} ${x}>${l}</button>`;
@@ -307,7 +307,7 @@ function sheet(iso,pid){if(!S.rq||iso<cairo().day)return;const w=monOf(iso),d=do
 function shDraw(){const pub=has(Q.w),y=sh.scrollTop,one=Q.d.length===1&&!Q.all,ti=Q.all?`Week ${weekNo(Q.w)}`:one?`${FULL[Q.d[0]]} ${fmt(addDays(Q.w,Q.d[0]))}`:`${Q.d.length} days, week ${weekNo(Q.w)}`;
   let h=`<div class="shh"><h2>${esc(ti)}</h2><button type="button" data-sx aria-label="Close">\u00d7</button></div><div class="shb">`;
   if(Q.sent){sh.innerHTML=h+'<div class="snt"><b>Sent!</b><p>Your manager got an alert. The answer comes here.</p></div></div>';return}
-  if(!MP){sh.innerHTML=h+`<p><b>Who are you?</b> Choose your name once on this phone.</p>${pickMe()}</div>`;return}
+  if(!MP){sh.innerHTML=h+`<p><b>Who are you?</b></p>${pickMe()}</div>`;return}
   if(!pub&&Q.k==='swap')Q.k='';
   if(one){const c=qAt(Q.d[0],MP);h+=`<p class="now"><i class="${cls(c)}"></i>You have <b>${esc(c?cT(c):'nothing yet, this week is not published')}</b></p>`}
   h+=`<div class="ks">${pub?chip(Q.k==='swap','data-qk="swap"','Swap'):''}${chip(Q.k==='shift','data-qk="shift"',pub?'Another shift':'A shift')}${chip(Q.k==='leave','data-qk="leave"','OFF or leave')}</div>`;
@@ -343,12 +343,18 @@ if('GestureEvent' in window||'ongesturestart' in window){const R=document.docume
   on('gesturestart',e=>{e.preventDefault();const p=pick(e);g=p&&{...p,z:Z[p.k],s:1,x:e.clientX||0,y:e.clientY||0}});
   on('gesturechange',e=>{e.preventDefault();if(!g)return;g.s=e.scale;raf||=requestAnimationFrame(set)});on('gestureend',e=>{e.preventDefault();set();g=null});
   on('touchmove',e=>{if(e.touches?.length>1)e.preventDefault()})}
+/* a short pop on every press: off, normal or loud, kept on this device */
+const SND={v:(()=>{try{return localStorage.getItem('snd')||'normal'}catch(e){return'normal'}})(),c:null,n:{off:'Off',normal:'Normal',loud:'Loud'},
+  play(big){const g={normal:.16,loud:.62}[this.v];if(!g)return;try{const c=this.c??=new(window.AudioContext||window.webkitAudioContext)();if(c.state!=='running')c.resume();const t=c.currentTime+.004,o=c.createOscillator(),a=c.createGain();o.type='triangle';o.frequency.setValueAtTime(big?920:700,t);o.frequency.exponentialRampToValueAtTime(big?260:190,t+.07);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(g,t+.004);a.gain.exponentialRampToValueAtTime(.0001,t+(big?.13:.085));o.connect(a).connect(c.destination);o.start(t);o.stop(t+.15);this.last=[this.v,big,g]}catch(e){}},
+  set(v){this.v=v;try{localStorage.setItem('snd',v)}catch(e){}this.play()}};
+addEventListener('storage',e=>{if(e.key==='snd'&&e.newValue)SND.v=e.newValue});
+document.addEventListener('click',e=>{const b=e.target.closest?.('button,summary,select,label,a,td.c,th');if(!b||b.disabled||b.dataset.snd!==undefined||(b.matches('label')&&e.detail===0))return;SND.play(b.matches('.pri,.p'))},true);
 
 /* installing on the phone */
 const alone=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,ios=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),droid=()=>/android/i.test(navigator.userAgent);
 const install=()=>alone()?'':ASK?`<div class="box"><p><b>Put this app on your home screen</b></p><button class="pri" data-inst>Install the app</button></div>`:ios()?`<div class="box"><p><b>Put this app on your iPhone${S?'':' first'}</b></p><p>In Safari, tap Share, then Add to Home Screen. Open Avengers from there and type the password in it.</p></div>`:droid()?`<div class="box"><p><b>Put this app on your phone</b></p><p>In Chrome, open the menu (three dots) and tap Add to Home screen.</p></div>`:'';
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ASK=e;S?(['today','team'].includes(TAB)&&draw()):$('#inst')&&($('#inst').innerHTML=install())});addEventListener('appinstalled',()=>{ASK=null;if(S)draw()});
-function signin(err,val=''){S=ME=null;MP=VP='';$('#tabs').hidden=true;app.className='in';app.innerHTML=`<img class="hr" src="hero.webp" alt=""><h1>Avengers</h1><p class="mut">Type the team password. You only do this once on this phone.</p><form id="f"><label for="c">Team password</label><input id="c" type="text" value="${esc(val)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24"><p class="er" role="alert">${err||''}</p><button class="pri">Open the schedule</button></form><div id="inst">${install()}</div>`;
+function signin(err,val=''){S=ME=null;MP=VP='';$('#tabs').hidden=true;app.className='in';app.innerHTML=`<img class="hr" src="hero.webp" alt=""><h1>Avengers</h1><form id="f"><label for="c">Team password</label><input id="c" type="text" value="${esc(val)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24"><p class="er" role="alert">${err||''}</p><button class="pri">Open the schedule</button></form><div id="inst">${install()}</div>`;
   $('#f').onsubmit=async e=>{e.preventDefault();const v=$('#c').value,b=$('#f button');if(!norm(v)){$('.er').textContent='Type the team password first.';return}b.disabled=true;b.textContent='Opening';
     let t,k;try{k=await teamRaw(v);t=await get();if(!t)throw 0}catch(x){signin('Could not connect. Check the internet and try again.',v);return}
     try{S=await open_(await rawKey(k),t.d)}catch(x){signin('That password is not right. Check it, or ask your manager.',v);return}
@@ -371,7 +377,7 @@ const wipe=()=>['team','iam','seen','me','my-schedule-code'].forEach(store.del);
 const shiftM=n=>{const d=new Date(Date.UTC(+YM.slice(0,4),+YM.slice(5)-1+n,1));YM=d.toISOString().slice(0,7);DAY=''};
 const move=(k,n)=>{k==='w'?WK=addDays(WK,7*n):shiftM(k==='m'?n:12*n);draw()};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if('inst' in d){const a=ASK;ASK=null;a?.prompt();await a?.userChoice;S?draw():$('#inst').innerHTML=install();return}if(!S)return;
+  if('snd' in d){const k=Object.keys(SND.n);SND.set(k[(k.indexOf(SND.v)+1)%3]);b.textContent='Click sound: '+SND.n[SND.v];return}if('inst' in d){const a=ASK;ASK=null;a?.prompt();await a?.userChoice;S?draw():$('#inst').innerHTML=install();return}if(!S)return;
   if(d.iam){iam(VP);return}if('me' in d){MP='';store.del('iam');store.del('seen');CH={days:[],weeks:[]};draw();return}if('mine' in d){VP=MP;draw();return}if(d.go){WK=d.go;TAB='team';draw(true);return}if(d.see){if(TAB==='today')WK=monOf(cairo().day);VP=d.see;TAB='week';draw(true);return}
   if(d.day||b.closest('#sh'))return;if(d.t){if(d.t===TAB)return;TAB=d.t;draw(true)}else if(d.w)move('w',+d.w);else if(d.m)move('m',+d.m);else if(d.y)move('y',+d.y);
   else if(d.d){DAY=d.d;draw();$(`[data-d="${d.d}"]`)?.focus()}else if(d.mo){YM=YM.slice(0,5)+String(+d.mo+1).padStart(2,'0');DAY='';TAB='month';draw(true)}
