@@ -317,7 +317,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ASK=e;S?(['today',
 function signin(err,val=''){S=ME=null;MP=VP='';$('#tabs').hidden=true;app.className='in';app.innerHTML=`<img class="hr" src="hero.webp" alt=""><h1>Avengers</h1><p class="mut">Type the team password. You only do this once on this phone.</p><form id="f"><label for="c">Team password</label><input id="c" type="text" value="${esc(val)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24"><p class="er" role="alert">${err||''}</p><button class="pri">Open the schedule</button></form><div id="inst">${install()}</div>`;
   $('#f').onsubmit=async e=>{e.preventDefault();const v=$('#c').value,b=$('#f button');if(!norm(v)){$('.er').textContent='Type the team password first.';return}b.disabled=true;b.textContent='Opening';
     let t,k;try{k=await teamRaw(v);t=await get();if(!t)throw 0}catch(x){signin('Could not connect. Check the internet and try again.',v);return}
-    try{S=await open_(await rawKey(k),t.d)}catch(x){signin('That password is not right. Check it, or ask your scheduler.',v);return}
+    try{S=await open_(await rawKey(k),t.d)}catch(x){signin('That password is not right. Check it, or ask your manager.',v);return}
     ME={k,v:t.v};NET='';store.set('team',{...ME,d:t.d});start()}}
 const iam=id=>{MP=VP=id;store.set('iam',id);store.set('seen',mineOf());CH={days:[],weeks:[]};draw()};
 const mineOf=()=>Object.fromEntries(Object.entries(S.weeks).filter(([,r])=>r[MP]).map(([w,r])=>[w,r[MP]]));
