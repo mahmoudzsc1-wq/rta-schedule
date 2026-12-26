@@ -52,7 +52,7 @@ async function fetchBox(){try{const r=await gh('/contents/admin.txt?ref=main&t='
 /* stay logged in on this device for 12 hours after the last use, also when the phone reloads the page by itself */
 const SK='sched-session',KEEP=12*36e5,mark=()=>{if(RAW&&BOX)try{localStorage.setItem(SK,JSON.stringify({r:RAW,t:Date.now()}))}catch(x){}},forget=()=>{try{localStorage.removeItem(SK)}catch(x){}};
 async function enter(raw,b){const o=await openBox(b.t,raw);if(!o)return false;RAW=raw;BOX=o.box;ME=o.id;SHA=b.sha;TOK='';try{const s=localStorage.getItem('sched-key-'+ME);if(s)TOK=(await open_(await rawKey(RAW),s)).t}catch(x){}
-  mark();document.body.classList.add('on');show();say(TOK?'Hello '+meName():'Hello '+meName()+'. Add the GitHub key to be able to save');return true}
+  await upgrade();mark();document.body.classList.add('on');show();say(TOK?'Hello '+meName():'Hello '+meName()+'. Add the GitHub key to be able to save');return true}
 $('#lk').onsubmit=async e=>{e.preventDefault();$('#er').textContent='Opening';let b;try{b=await fetchBox()}catch(x){$('#er').textContent='The schedule could not be loaded. Check the internet and try again.';return}
   try{if(!await enter(await adminRaw($('#pw').value),b)){$('#er').textContent='That password is not right.';return}}catch(x){$('#er').textContent='The schedule could not be opened. Reload the page and try again.';return}$('#pw').value='';$('#er').textContent=''};
 $('#lo').onclick=()=>{RAW='';forget();location.reload()};
@@ -62,6 +62,8 @@ document.addEventListener('visibilitychange',mark);setInterval(()=>{if(!document
   try{const b=await fetchBox();if(await enter(s.r,b))$('#er').textContent='';else{forget();$('#er').textContent='Your password was changed. Type the new one.'}}catch(x){$('#er').textContent='No connection. Reload the page, or type your password.'}})();
 const meName=()=>BOX.admins.find(a=>a.id===ME)?.name||'';
 const keepTok=async()=>{if(TOK)localStorage.setItem('sched-key-'+ME,await seal(await rawKey(RAW),{t:TOK}))};
+const VER=h=>+(h.match(/name="tool-v" content="(\d+)"/)?.[1]||0),ST=/(<script type="application\/json" id="state">)([\s\S]*?)(<\/script>)/;
+async function upgrade(){try{const r=await fetch('tool.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const{html}=await open_(await rawKey(await teamRaw(BOX.team)),await r.text());if(VER(html)<=VER(BOX.html))return;const s=BOX.html.match(ST);if(s)BOX.html=html.replace(ST,(m,a,b,c)=>a+s[2]+c)}catch(e){}}
 const show=()=>{$('#fr').srcdoc=BOX.html.replace(/<head>/,'<head>'+SHIM)};
 const APP=location.origin+location.pathname.replace(/[^/]*$/,'');window.rtaLink=()=>APP;$('#al').textContent=APP;$('#ac').onclick=e=>put(APP,e.target);
 const put=async(v,b)=>{const o=b.textContent;try{await navigator.clipboard.writeText(v);b.textContent='Copied';setTimeout(()=>b.textContent=o,2000)}catch(x){const i=document.createElement('input');i.value=v;b.replaceWith(i);i.select()}};
