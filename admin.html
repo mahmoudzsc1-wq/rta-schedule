@@ -15,27 +15,28 @@ dialog{border:1px solid #3a3d44;border-radius:14px;background:#202226;color:inhe
 .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #3a3d44}.r b{flex:1 1 130px;overflow-wrap:anywhere}.r code{font:600 18px/1 Archivo,sans-serif;letter-spacing:.04em;user-select:all;padding:0 8px}.x{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 @font-face{font-family:Bangers;src:url(bangers.woff2) format('woff2');font-display:swap}
 /* comic: ink outlines, hard shadows, flat colour. Yellow 14:00, blue 15:00, red night, green annual */
-html{background:#ffbf0f}
+/* one small picture, painted once. No fixed layers, masks, filters or endless motion on phones: Safari cannot hold them when zoomed */
+html{background:#ffc40c url(bg.webp) center top/max(100vw,1100px) auto repeat-y}
 body{background:none!important}
-body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
-body::before{background:repeating-conic-gradient(from 6deg at 50% 62%,#ffcf1a 0 12.857deg,#ffb90a 0 25.714deg)}
-body::after{background:radial-gradient(circle,#f0452b 0 4.5px,transparent 5.2px) 0 0/17px 17px;-webkit-mask:linear-gradient(28deg,#000,transparent 34%);mask:linear-gradient(28deg,#000,transparent 34%);opacity:.75}
+html.gz,html.gz *{touch-action:pan-x pan-y!important}
+@media(pointer:coarse){input,select,textarea{font-size:max(16px,1em)}}
 .pns{display:grid;grid-template-columns:repeat(auto-fill,minmax(214px,1fr));gap:24px 20px;margin:0;padding:12px 8px 8px 10px;list-style:none}
 .pn{--pc:#d9d9d9;position:relative;display:flex;flex-direction:column;background:#fff;border:4px solid #141414;box-shadow:6px 6px 0 #141414;color:#141414}
 .pn.a{--pc:#ffcf1a}.pn.b{--pc:#3aa0ff}.pn.n{--pc:#d81e2c}.pn.an{--pc:#23b26d}.pn.cl{--pc:#b98aff}.pn.sk{--pc:#ff8a2a}.pn.ol{--pc:#b9bdc6}.pn.wait{--pc:#26306e}.pn.done{--pc:#bdbdbd}
 .pn .pm{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;flex:1;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left;white-space:normal;color:#141414;font-weight:500}
 .pn .pic{display:flex;justify-content:center;align-items:flex-end;height:158px;overflow:hidden;border-bottom:4px solid #141414;background:repeating-conic-gradient(from 0deg at 50% 64%,rgba(255,255,255,.24) 0 20deg,transparent 0 40deg) var(--pc)}
-.pn .fc{height:148px;width:auto;display:block;overflow:visible}.pn.wait .fc{filter:brightness(.7) saturate(.85)}.pn.done .fc{filter:grayscale(1) brightness(1.1)}
-.pn .cap{position:absolute;left:-11px;top:-13px;z-index:1;background:#ffcf1a;border:3.5px solid #141414;box-shadow:3px 3px 0 #141414;font:400 23px/1.1 Bangers,Archivo,sans-serif;letter-spacing:.02em;padding:4px 10px 3px;max-width:75%;overflow-wrap:anywhere}
+.pn .fc{height:148px;width:auto;display:block;overflow:visible}.pn .pic{position:relative}.pn.wait .pic::after,.pn.done .pic::after{content:"";position:absolute;inset:0;background:rgba(24,30,84,.42)}.pn.done .pic::after{background:rgba(200,200,200,.6)}
+.pn .cap{position:absolute;left:-11px;top:-13px;z-index:1;background:#ffcf1a;border:3.5px solid #141414;box-shadow:3px 3px 0 #141414;font:400 23px/1.1 Bangers,Archivo,sans-serif;letter-spacing:.02em;padding:4px 10px 3px;max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pn .tg{position:absolute;right:8px;top:8px;z-index:1;background:#fff;border:3px solid #141414;font:400 16px/1.1 Bangers,Archivo,sans-serif;letter-spacing:.02em;padding:3px 7px 2px}.pn.wait .tg{background:#141414;color:#fff}
 .pn:has(.tg) .pic{padding-top:0}
 .pn .inf{display:block;padding:9px 12px 10px}.pn .inf b{display:block;font:400 27px/1.12 Bangers,Archivo,sans-serif;letter-spacing:.015em}.pn .inf span{display:block;font-size:15px;font-weight:600;line-height:1.35}
 @keyframes bob{50%{transform:translateY(3px)}}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}@keyframes zz{0%{opacity:0;transform:translate(-6px,14px)}40%{opacity:1}100%{opacity:0;transform:translate(8px,-22px)}}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.07)}100%{transform:none}}@keyframes flip{0%{transform:scaleX(0)}70%{transform:scaleX(1.05)}100%{transform:none}}
 @keyframes ln{from{stroke-dashoffset:190}60%,to{stroke-dashoffset:0}}@keyframes ty{50%{transform:translateY(-3px)}}
-@media(prefers-reduced-motion:no-preference){.fc .ln{stroke-dasharray:190;animation:ln 5s ease-out infinite}.fc .hd circle{animation:ty .5s infinite}.fc .hd circle+circle{animation-delay:-.25s}.pn.wait .hd circle,.pn.done .hd circle,.pn.done .ln{animation:none}.fc .bob{animation:bob 2.4s ease-in-out infinite}.fc .ey{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}.fc .zz{animation:zz 2.8s ease-out infinite}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){.fc .ln{stroke-dasharray:190;animation:ln 5s ease-out infinite}.fc .hd circle{animation:ty .5s infinite}.fc .hd circle+circle{animation-delay:-.25s}.pn.wait .hd circle,.pn.done .hd circle,.pn.done .ln{animation:none}.fc .bob{animation:bob 2.4s ease-in-out infinite}.fc .ey{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}.fc .zz{animation:zz 2.8s ease-out infinite}
 .pn:nth-child(3n) .bob{animation-delay:-.8s}.pn:nth-child(3n+1) .bob{animation-delay:-1.6s}.pn:nth-child(2n) .ey{animation-delay:-1.7s}.pn:nth-child(3n) .ey{animation-delay:-2.9s}
-.go .pn{animation:flip .34s calc(var(--i,0)*45ms) backwards}}
+}
+@media(prefers-reduced-motion:no-preference){.go .pn{animation:flip .34s calc(var(--i,0)*45ms) backwards}}
 
 :root{color-scheme:only light}body{color:#141414}button,input{border:3px solid #141414;border-radius:0;background:#fff;color:#141414;box-shadow:3px 3px 0 #141414}button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #141414}button.p{background:#d81e2c;color:#fff;border-color:#141414}input{background:#fff6d0;box-shadow:none}:focus-visible{outline:4px solid #1d4ed8}
 h1,h2,.lock button{font-family:Bangers,Archivo,sans-serif;font-weight:400;font-stretch:normal;letter-spacing:.02em}h2{font-size:28px}p,.lock p,ol{color:#141414!important}.er,.lock p.er{color:#b3121f!important;font-weight:700}
@@ -173,4 +174,13 @@ $('#rqfm').onsubmit=async e=>{e.preventDefault();const v=$('#rqk').value.trim(),
     await rqCall(q,'/'+i.number,{method:'PATCH',body:JSON.stringify({state:'closed'})}).catch(()=>{});
     BOX.req=q;er('Saving');await commit(BOX.html);$('#rqk').value='';er('');window.RQ.setup();rqPull();rqTell()}
   catch(x){BOX.req=old;er(x.say||'Not saved. Try again.')}finally{b.disabled=false}};
+/* Safari redraws the whole page many times bigger when it is pinched, and runs out of memory. So the pinch changes the size of the content instead: it stays sharp, and the table can also get smaller to show the whole week */
+if('GestureEvent' in window||'ongesturestart' in window){const R=document.documentElement,Z={t:1,m:1,p:1},LIM={t:[.4,2.2],m:[1,1.7],p:[1,4]};R.classList.add('gz');let g=null,raf=0;
+  const pick=e=>{const x=e.target?.closest?.bind(e.target);if(!x)return null;if(x('#shot'))return{k:'p',b:x('.db')};if(x('.tb'))return{k:'t',b:x('.tb')};if(x('#grid'))return{k:'t',b:x('.scroll'),v:1};return x('main.wide')?null:{k:'m',v:1}};
+  const set=()=>{raf=0;if(!g)return;const o=Z[g.k],n=Math.max(LIM[g.k][0],Math.min(LIM[g.k][1],g.z*g.s));if(Math.abs(n-o)<.01)return;const q=n/o,b=g.b,r=b?.getBoundingClientRect(),x=r?g.x-r.left:0,y=r?g.y-r.top:0,sl=b?b.scrollLeft:0,st=b?b.scrollTop:0;Z[g.k]=n;R.style.setProperty('--z'+g.k,n.toFixed(3));
+    if(b){b.scrollLeft=(sl+x)*q-x;if(!g.v)b.scrollTop=(st+y)*q-y;else if(y>0)scrollBy(0,y*(q-1))}else scrollTo(0,(scrollY+g.y)*q-g.y)};
+  const on=(t,f)=>document.addEventListener(t,f,{passive:false});
+  on('gesturestart',e=>{e.preventDefault();const p=pick(e);g=p&&{...p,z:Z[p.k],s:1,x:e.clientX||0,y:e.clientY||0}});
+  on('gesturechange',e=>{e.preventDefault();if(!g)return;g.s=e.scale;raf||=requestAnimationFrame(set)});on('gestureend',e=>{e.preventDefault();set();g=null});
+  on('touchmove',e=>{if(e.touches?.length>1)e.preventDefault()})}
 }</script></body></html>

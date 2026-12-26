@@ -46,27 +46,28 @@ main.day1{max-width:1180px}.gr{margin-top:24px}.gr h2{margin:0 0 8px;display:fle
 @media(min-width:900px){.gs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.gs .gr{min-width:0}}
 @font-face{font-family:Bangers;src:url(bangers.woff2) format('woff2');font-display:swap}
 /* comic: ink outlines, hard shadows, flat colour. Yellow 14:00, blue 15:00, red night, green annual */
-html{background:#ffbf0f}
+/* one small picture, painted once. No fixed layers, masks, filters or endless motion on phones: Safari cannot hold them when zoomed */
+html{background:#ffc40c url(bg.webp) center top/max(100vw,1100px) auto repeat-y}
 body{background:none!important}
-body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
-body::before{background:repeating-conic-gradient(from 6deg at 50% 62%,#ffcf1a 0 12.857deg,#ffb90a 0 25.714deg)}
-body::after{background:radial-gradient(circle,#f0452b 0 4.5px,transparent 5.2px) 0 0/17px 17px;-webkit-mask:linear-gradient(28deg,#000,transparent 34%);mask:linear-gradient(28deg,#000,transparent 34%);opacity:.75}
+html.gz,html.gz *{touch-action:pan-x pan-y!important}
+@media(pointer:coarse){input,select,textarea{font-size:max(16px,1em)}}
 .pns{display:grid;grid-template-columns:repeat(auto-fill,minmax(214px,1fr));gap:24px 20px;margin:0;padding:12px 8px 8px 10px;list-style:none}
 .pn{--pc:#d9d9d9;position:relative;display:flex;flex-direction:column;background:#fff;border:4px solid #141414;box-shadow:6px 6px 0 #141414;color:#141414}
 .pn.a{--pc:#ffcf1a}.pn.b{--pc:#3aa0ff}.pn.n{--pc:#d81e2c}.pn.an{--pc:#23b26d}.pn.cl{--pc:#b98aff}.pn.sk{--pc:#ff8a2a}.pn.ol{--pc:#b9bdc6}.pn.wait{--pc:#26306e}.pn.done{--pc:#bdbdbd}
 .pn .pm{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;flex:1;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left;white-space:normal;color:#141414;font-weight:500}
 .pn .pic{display:flex;justify-content:center;align-items:flex-end;height:158px;overflow:hidden;border-bottom:4px solid #141414;background:repeating-conic-gradient(from 0deg at 50% 64%,rgba(255,255,255,.24) 0 20deg,transparent 0 40deg) var(--pc)}
-.pn .fc{height:148px;width:auto;display:block;overflow:visible}.pn.wait .fc{filter:brightness(.7) saturate(.85)}.pn.done .fc{filter:grayscale(1) brightness(1.1)}
-.pn .cap{position:absolute;left:-11px;top:-13px;z-index:1;background:#ffcf1a;border:3.5px solid #141414;box-shadow:3px 3px 0 #141414;font:400 23px/1.1 Bangers,Archivo,sans-serif;letter-spacing:.02em;padding:4px 10px 3px;max-width:75%;overflow-wrap:anywhere}
+.pn .fc{height:148px;width:auto;display:block;overflow:visible}.pn .pic{position:relative}.pn.wait .pic::after,.pn.done .pic::after{content:"";position:absolute;inset:0;background:rgba(24,30,84,.42)}.pn.done .pic::after{background:rgba(200,200,200,.6)}
+.pn .cap{position:absolute;left:-11px;top:-13px;z-index:1;background:#ffcf1a;border:3.5px solid #141414;box-shadow:3px 3px 0 #141414;font:400 23px/1.1 Bangers,Archivo,sans-serif;letter-spacing:.02em;padding:4px 10px 3px;max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pn .tg{position:absolute;right:8px;top:8px;z-index:1;background:#fff;border:3px solid #141414;font:400 16px/1.1 Bangers,Archivo,sans-serif;letter-spacing:.02em;padding:3px 7px 2px}.pn.wait .tg{background:#141414;color:#fff}
 .pn:has(.tg) .pic{padding-top:0}
 .pn .inf{display:block;padding:9px 12px 10px}.pn .inf b{display:block;font:400 27px/1.12 Bangers,Archivo,sans-serif;letter-spacing:.015em}.pn .inf span{display:block;font-size:15px;font-weight:600;line-height:1.35}
 @keyframes bob{50%{transform:translateY(3px)}}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}@keyframes zz{0%{opacity:0;transform:translate(-6px,14px)}40%{opacity:1}100%{opacity:0;transform:translate(8px,-22px)}}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.07)}100%{transform:none}}@keyframes flip{0%{transform:scaleX(0)}70%{transform:scaleX(1.05)}100%{transform:none}}
 @keyframes ln{from{stroke-dashoffset:190}60%,to{stroke-dashoffset:0}}@keyframes ty{50%{transform:translateY(-3px)}}
-@media(prefers-reduced-motion:no-preference){.fc .ln{stroke-dasharray:190;animation:ln 5s ease-out infinite}.fc .hd circle{animation:ty .5s infinite}.fc .hd circle+circle{animation-delay:-.25s}.pn.wait .hd circle,.pn.done .hd circle,.pn.done .ln{animation:none}.fc .bob{animation:bob 2.4s ease-in-out infinite}.fc .ey{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}.fc .zz{animation:zz 2.8s ease-out infinite}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){.fc .ln{stroke-dasharray:190;animation:ln 5s ease-out infinite}.fc .hd circle{animation:ty .5s infinite}.fc .hd circle+circle{animation-delay:-.25s}.pn.wait .hd circle,.pn.done .hd circle,.pn.done .ln{animation:none}.fc .bob{animation:bob 2.4s ease-in-out infinite}.fc .ey{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}.fc .zz{animation:zz 2.8s ease-out infinite}
 .pn:nth-child(3n) .bob{animation-delay:-.8s}.pn:nth-child(3n+1) .bob{animation-delay:-1.6s}.pn:nth-child(2n) .ey{animation-delay:-1.7s}.pn:nth-child(3n) .ey{animation-delay:-2.9s}
-.go .pn{animation:flip .34s calc(var(--i,0)*45ms) backwards}}
+}
+@media(prefers-reduced-motion:no-preference){.go .pn{animation:flip .34s calc(var(--i,0)*45ms) backwards}}
 :root{color-scheme:only light;--bg:#fff;--card:#fff;--up:#fff;--ink:#141414;--mut:#4b4636;--line:#141414;--k:#141414}
 .a{--c:#ffcf1a}.b{--c:#3aa0ff}.n{--c:#d81e2c;--t:#fff}.off{--c:#ececec;--t:#141414}.an{--c:#23b26d}.cl{--c:#b98aff}.sk{--c:#ff8a2a}.ol{--c:#b9bdc6}
 h1,h2,.hero .big,.nav h1,.sum b{font-family:Bangers,Archivo,sans-serif;font-weight:400;font-stretch:normal;letter-spacing:.015em}
@@ -95,7 +96,7 @@ button,.who select{border:3px solid #141414;border-radius:0;box-shadow:3px 3px 0
 .un{padding-top:10px}
 /* today */
 .gr h2 span{font:400 24px/1 Bangers,Archivo,sans-serif;color:#141414}.gs{display:block}.gr h2{align-items:center;border:3px solid #141414;background:#fff;box-shadow:4px 4px 0 #141414;padding:6px 12px 4px;margin-bottom:14px}.gr .pns{gap:24px 16px}
-@media(max-width:899px){.pns{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 6px 6px 8px}.pn .pic{height:122px}.pn .fc{height:104px}.pn .cap{font-size:20px;padding:3px 8px 2px}.pn .pic{order:1}.pn .inf{order:3}.pn .tg{order:2;position:static;display:block;border-width:0 0 4px;text-align:center;font-size:16px;padding:5px 4px 3px;background:#fff}.pn .inf{padding:7px 9px 9px}.pn .inf b{font-size:22px}.pn .inf span{font-size:13.5px}}
+@media(max-width:899px){.pns{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));padding:12px 6px 6px 8px}.pn .pic{height:122px}.pn .fc{height:104px}.pn .cap{font-size:20px;padding:3px 8px 2px}.pn .pic{order:1}.pn .inf{order:3}.pn .tg{order:2;position:static;display:block;border-width:0 0 4px;text-align:center;font-size:16px;padding:5px 4px 3px;background:#fff}.pn .inf{padding:7px 9px 9px}.pn .inf b{font-size:22px}.pn .inf span{font-size:13.5px}}
 @media(min-width:900px){.tb{margin:0}.tb col.nm{width:124px}.tb .rn button{font-size:25px}}
 /* requests */
 #tabs div{grid-template-columns:repeat(6,1fr);max-width:720px}#tabs button{position:relative;font-size:12.5px;padding-inline:0}@media(max-width:374px){#tabs button{font-size:11px}#tabs div{gap:1px}}
@@ -117,6 +118,7 @@ button.day{width:100%;text-align:left;font-weight:500;grid-template-columns:82px
 .snt{text-align:center;padding:26px 0 30px}.snt b{font:400 64px/1 Bangers,sans-serif;color:#ffcf1a;-webkit-text-stroke:9px #141414;paint-order:stroke fill;display:inline-block;transform:rotate(-4deg);margin-bottom:12px}
 .tb td.c{cursor:pointer}
 @media(min-width:700px){#sh{margin:auto;border:6px solid #141414;box-shadow:12px 12px 0 #141414}}@keyframes up{from{transform:translateY(60px);opacity:0}}@media(prefers-reduced-motion:no-preference){#sh[open]{animation:up .2s ease-out}}
+.tb table{zoom:var(--zt,1)}main:not(.wide),.shb{zoom:var(--zm,1)}
 </style></head><body><main id="app" tabindex="-1"><h1>Opening your schedule</h1></main>
 <dialog id="sh" aria-label="Request"></dialog><nav id="tabs" aria-label="Screens" hidden><div>
 <button data-t="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M3 14.500h18M9 5v14M15 5v14"/></svg>Schedule</button>
@@ -331,6 +333,16 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id!=='rqme'||!t.val
 document.addEventListener('click',async e=>{const c=e.target.closest('td[data-c]');if(c&&S?.rq){const[p,iso]=c.dataset.c.split('|');sheet(iso,MP?p:'');return}
   const b=e.target.closest('button');if(!b||!S)return;const d=b.dataset;if(d.day){sheet(d.day,VP);return}if(d.t==='ask'||d.t==='week')rqLoad();
   else if(d.qx){if(!d.sure){d.sure=1;b.textContent='Press again to cancel it';return}const r=RQL.find(x=>x.id===d.qx);b.disabled=true;try{const f=(await rqList(S.rq)).find(x=>x.id===r.id);if(f&&f.st==='new')Object.assign(r,await rqSet(S.rq,{...f,st:'gone'}));else if(f)Object.assign(r,f)}catch(x){RQE='Not cancelled. Check the internet and try again.'}draw()}});
+
+/* Safari redraws the whole page many times bigger when it is pinched, and runs out of memory. So the pinch changes the size of the content instead: it stays sharp, and the table can also get smaller to show the whole week */
+if('GestureEvent' in window||'ongesturestart' in window){const R=document.documentElement,Z={t:1,m:1,p:1},LIM={t:[.4,2.2],m:[1,1.7],p:[1,4]};R.classList.add('gz');let g=null,raf=0;
+  const pick=e=>{const x=e.target?.closest?.bind(e.target);if(!x)return null;if(x('#shot'))return{k:'p',b:x('.db')};if(x('.tb'))return{k:'t',b:x('.tb')};if(x('#grid'))return{k:'t',b:x('.scroll'),v:1};return x('main.wide')?null:{k:'m',v:1}};
+  const set=()=>{raf=0;if(!g)return;const o=Z[g.k],n=Math.max(LIM[g.k][0],Math.min(LIM[g.k][1],g.z*g.s));if(Math.abs(n-o)<.01)return;const q=n/o,b=g.b,r=b?.getBoundingClientRect(),x=r?g.x-r.left:0,y=r?g.y-r.top:0,sl=b?b.scrollLeft:0,st=b?b.scrollTop:0;Z[g.k]=n;R.style.setProperty('--z'+g.k,n.toFixed(3));
+    if(b){b.scrollLeft=(sl+x)*q-x;if(!g.v)b.scrollTop=(st+y)*q-y;else if(y>0)scrollBy(0,y*(q-1))}else scrollTo(0,(scrollY+g.y)*q-g.y)};
+  const on=(t,f)=>document.addEventListener(t,f,{passive:false});
+  on('gesturestart',e=>{e.preventDefault();const p=pick(e);g=p&&{...p,z:Z[p.k],s:1,x:e.clientX||0,y:e.clientY||0}});
+  on('gesturechange',e=>{e.preventDefault();if(!g)return;g.s=e.scale;raf||=requestAnimationFrame(set)});on('gestureend',e=>{e.preventDefault();set();g=null});
+  on('touchmove',e=>{if(e.touches?.length>1)e.preventDefault()})}
 
 /* installing on the phone */
 const alone=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,ios=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),droid=()=>/android/i.test(navigator.userAgent);
