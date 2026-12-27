@@ -187,7 +187,7 @@ const addDays=(iso,n)=>{const t=new Date(iso+'T00:00:00Z');t.setUTCDate(t.getUTC
 
 const fmt=iso=>{const t=new Date(iso+'T00:00:00Z');return t.getUTCDate()+' '+t.toLocaleString('en',{month:'short',timeZone:'UTC'})};
 
-const L=id=>S.lobs.find(l=>l.id===id)||{west:{id:'west',name:'West',w:5},support:{id:'support',name:'Support',w:1},reports:{id:'reports',name:'Reports',w:1}}[id];
+const L=id=>S.lobs.find(l=>l.id===id)||{west:{id:'west',name:'West',w:5},support:{id:'support',name:'Support',w:1},reports:{id:'reports',name:'Reports',w:1},cdo:{id:'cdo',name:'CDO',w:0},wfh:{id:'wfh',name:'WFH',w:0}}[id];
 
 const load=ids=>(ids||[]).reduce((a,id)=>a+ +(L(id)?.w||0),0);
 
