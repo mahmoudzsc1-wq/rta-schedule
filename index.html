@@ -225,7 +225,7 @@ const total=(pid,list)=>{const r={d:0,t:0,ot:0,rd:0,n:0,lv:0};list.forEach(iso=>
 const weekNo=iso=>{const t=new Date(iso+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7+3);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.floor((t-y)/6048e5)+1};
 const T0=14,SPAN=19,FULL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 function cairo(){const o={};new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>o[x.type]=x.value);
-  const h=+o.hour+ +o.minute/60,iso=`${o.year}-${o.month}-${o.day}`;return{day:iso,h}}
+  const h=+o.hour+ +o.minute/60,iso=`${o.year}-${o.month}-${o.day}`;return h<7?{day:addDays(iso,-1),h:h+24}:{day:iso,h}}
 const monOf=iso=>addDays(iso,-((new Date(iso+'T00:00:00Z').getUTCDay()+6)%7));
 const pos=h=>Math.max(0,Math.min(100,(h-T0)/SPAN*100));
 /* comic faces: [hair, skin, shirt, style, beard]. Style 0 short, 1 curly, 2 side, 3 long, 4 headscarf */
@@ -256,7 +256,7 @@ const main=c=>!c?'Not published':isWork(c.s)?time(c):c.s==='OFF'?'OFF':LVN[c.s]|
 const extra=(iso,c)=>{if(!c||!isWork(c.s))return'';const h=hrsAt(iso,VP);return[lobNames(c.l),h.ot?num(h.ot)+'h OT':'',h.rd?'RDOT, cancelled OFF':''].filter(Boolean).join('. ')};
 const row=iso=>{const c=at(iso,VP),td=cairo().day,can=S.rq&&iso>=td,w=can?rqOn(iso):[],T=can?'button':'div';return`<li><${T} class="day ${cls(c)}${iso===td?' td':''}"${can?` type="button" data-day="${iso}"`:''}><span class="d">${iso===td?'Today':iso===addDays(td,1)?'Tomorrow':FULL[dow(iso)].slice(0,3)}<span>${esc(fmt(iso))}</span></span><span><strong>${esc(main(c))}${MP&&VP===MP&&CH.days.includes(iso)?'<span class="tag">Changed</span>':''}</strong>${extra(iso,c)?`<span class="l">${esc(extra(iso,c))}</span>`:''}${w.map(r=>`<span class="wt">${esc(rqWhat(r))}, waiting</span>`).join('')}</span>${can?'<span class="go" aria-hidden="true">\u203a</span>':''}</${T}></li>`};
 /* minutes since midnight in Cairo, and the shift's own start and end */
-const nowMin=()=>{const[h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':');return h*60+ +m};
+const nowMin=()=>{const[h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':');return h*60+ +m+(h<7?1440:0)};
 const spanM=c=>{const[a,e]=effS(c).split('-').map(x=>{const[h,m]=x.split(':');return h*60+ +(m||0)});return[a,e<=a?e+1440:e]};
 const dur=m=>{const h=Math.floor(m/60),x=m%60;return[h?h+'h':'',x?x+'m':''].filter(Boolean).join(' ')||'a minute'};
 /* today only, every RTA: who is still on from last night, then Day, Night, and off */
@@ -399,7 +399,7 @@ document.addEventListener('change',e=>{if(e.target.id==='vp'){VP=e.target.value;
 /* swipe sideways to move between weeks, months and years */
 let tx=0,ty=0;app.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});app.addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX-tx,y=e.changedTouches[0].clientY-ty;if(S&&VP&&TAB!=='today'&&TAB!=='team'&&TAB!=='ask'&&!e.target.closest('.tb,select')&&Math.abs(x)>70&&Math.abs(x)>2*Math.abs(y))move(TAB[0],x<0?1:-1)},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S){draw();if(Date.now()-last>60000)refresh()}});
-setInterval(()=>{if(document.hidden||!S)return;if(Date.now()-last>9e5)refresh();else if(TAB==='today'&&!document.activeElement?.closest('main button,select'))draw()},60000);
+let LD='';setInterval(()=>{if(document.hidden||!S)return;const nd=cairo().day;if(LD&&LD!==nd&&!document.activeElement?.closest('main button,select')){if(WK===monOf(LD))WK=has(monOf(nd))?monOf(nd):WK;LD=nd;draw()}else if(!LD)LD=nd;if(Date.now()-last>9e5)refresh();else if(TAB==='today'&&!document.activeElement?.closest('main button,select'))draw()},60000);
 (async()=>{if(location.hash)history.replaceState(null,'',location.pathname);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   const m=store.get('team');if(!m){wipe();signin();return}try{S=await open_(await rawKey(m.k),m.d);ME={k:m.k,v:m.v}}catch(e){wipe();signin();return}
   MP=VP=store.get('iam')||'';if(!nameOf(MP))MP=VP='';else changes();start();refresh()})();
